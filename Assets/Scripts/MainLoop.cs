@@ -63,9 +63,9 @@ public class MainLoop : MonoBehaviour
     [SerializeField] private Cursor cursor;
     [SerializeField] private Sprite[] draggableFood;
 
-    public int[] preyHealth = new int[] {0, 0, 0, 0}; //save
-    [SerializeField] private Transform[] preyMaxHealthBars = new Transform[4];
-    [SerializeField] private Transform[] preyHealthBars = new Transform[4];
+    public int[] preyHealth = new int[] {0, 0, 0, 0, 0}; //save
+    [SerializeField] private Transform[] preyMaxHealthBars = new Transform[5];
+    [SerializeField] private Transform[] preyHealthBars = new Transform[5];
     [SerializeField] private PreySpawner preySpawner;
     private int preyOutside;
     private int preyInside;
@@ -449,7 +449,7 @@ public class MainLoop : MonoBehaviour
         sleepCountdown = 0;
         isAsleep = false;
         achievements = new bool[15];
-        preyHealth = new int[] {0, 0, 0, 0};
+        preyHealth = new int[] {0, 0, 0, 0, 0};
         //alwaysUseEatingAnimation = false;
         //toggledStates[0] = true;
         //toggledStates[1] = true;
@@ -518,7 +518,7 @@ public class MainLoop : MonoBehaviour
         saveData.sleepCountdown = 0;
         saveData.isAsleep = false;
         saveData.achievements = new bool[15];
-        saveData.preyHealth = new int[] { 0, 0, 0, 0 };
+        saveData.preyHealth = new int[] {0, 0, 0, 0, 0};
         saveData.alwaysUseEatingAnimation = false;
         saveData.skipFoodMinigame = false;
         saveData.toggledStates[0] = true;
@@ -585,9 +585,9 @@ public class MainLoop : MonoBehaviour
             achievements = updatedAchievements;
             nakedMode = false;
         }
-        if (preyHealth.Length < 4)
+        if (preyHealth.Length < 5)
         {
-            int[] updatedPreyHealth = new int[4];
+            int[] updatedPreyHealth = new int[5];
             for (int i = 0; i < preyHealth.Length; i++)
             {
                 updatedPreyHealth[i] = preyHealth[i];
@@ -857,7 +857,8 @@ public class MainLoop : MonoBehaviour
             trueImageIndex = (int)(22 + (stomachContents + intestineContents + gasContents + wombContents + coomContents + chubVolume + 0.001f - 22) / 2);
         }//(int)(stomachContents + gasContents + intestineContents + wombContents + coomContents);
         frameDelay *= 1 + (trueImageIndex / 50f);
-        int amountToDecrement = (int)Mathf.Clamp((int)(stomachContents + gasContents + chubVolume) - imageIndex, -2, 0) + 2;
+        int amountToDecrement = (int)Mathf.Clamp((int)(stomachContents + gasContents) - imageIndex, -2, 0) + 2;
+        if (stomachContents + gasContents > 16f && amountToDecrement == 0) amountToDecrement = 1;
         faces.SetCounterTo(10);
         float startingXpos = stomachSprites.transform.localPosition.x;
         float startingYpos = stomachSprites.transform.localPosition.y;
@@ -889,7 +890,7 @@ public class MainLoop : MonoBehaviour
             yield return null;
         }
         faces.SetCounterTo(gasContents > 0f ? 10 : BellyToFaceIndex(true));
-        if (stomachContents + intestineContents > 3f) gurglePlayer.PlayRandom();
+        if (stomachContents + intestineContents > 3f) gurglePlayer.PlayAtIndex(0);
         if ((int)(stomachContents + intestineContents) >= 5 && gasContents == 0f) stuffedMoansPlayer.PlayRandom();
         SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1));
         stomachSprites.transform.localScale = new Vector3(1 - 0.025f * amountToDecrement, 1f, 1f);
@@ -924,6 +925,12 @@ public class MainLoop : MonoBehaviour
         {
             StartCoroutine(plapsPlayer.PlayCustomWaitFor(burpSounds[gasContents > 0.5f ? 1 : 0], stuffedMoansPlayer.GetComponent<AudioSource>()));
             StartCoroutine(ChangeFaceDuringClip(stuffedMoansPlayer, burpSounds[gasContents > 0.5f ? 1 : 0].length, 0.08f));
+            while (gasContents >= 1f)
+            {
+                gasContents -= 1f;
+                PrintStats();
+                yield return new WaitForSeconds(0.1f);
+            }
             gasContents = 0f;
             PrintStats();
         }
@@ -1098,7 +1105,7 @@ public class MainLoop : MonoBehaviour
                 if (Mathf.Floor(Mathf.Round((stomachContents + intestineContents + gasContents) * 1000) / 1000) >= 5)
                 {
                     if (!isAsleep && gasContents == 0f) stuffedMoansPlayer.PlayRandom();
-                    if (stomachContents + intestineContents > 1.5f && Random.Range(0, Mathf.Max(0, 8 - imageIndex)) == 0) gurglePlayer.PlayRandom();
+                    if (stomachContents + intestineContents > 1.5f && Random.Range(0, Mathf.Max(0, 8 - imageIndex)) == 0) gurglePlayer.PlayAtIndex(stomachContents + intestineContents > 10f ? 1 : 0);
                 }
                 faces.SetCounterTo(gasContents > 0f ? 10 : BellyToFaceIndex(true));
             }
@@ -1194,7 +1201,7 @@ public class MainLoop : MonoBehaviour
                 if (Mathf.Floor(Mathf.Round((stomachContents + intestineContents + gasContents) * 1000) / 1000) >= 5)
                 {
                     if (!isAsleep && gasContents == 0f) stuffedMoansPlayer.PlayRandom();
-                    if (stomachContents + intestineContents > 1.5f && Random.Range(0, Mathf.Max(0, 8 - imageIndex)) == 0) gurglePlayer.PlayRandom();
+                    if (stomachContents + intestineContents > 1.5f && Random.Range(0, Mathf.Max(0, 8 - imageIndex)) == 0) gurglePlayer.PlayAtIndex(stomachContents + intestineContents > 10f ? 1 : 0);
                 }
                 faces.SetCounterTo(gasContents > 0f ? 10 : BellyToFaceIndex(true));
             }
@@ -1241,8 +1248,15 @@ public class MainLoop : MonoBehaviour
                 yield return new WaitForSeconds(0.2f);
                 StartCoroutine(plapsPlayer.PlayCustomWaitFor(burpSounds[gasContents > 0.5f ? 1 : 0], stuffedMoansPlayer.GetComponent<AudioSource>()));
                 StartCoroutine(ChangeFaceDuringClip(stuffedMoansPlayer, burpSounds[gasContents > 0.5f ? 1 : 0].length + 0.1f, 0.08f));
+                while (gasContents >= 1f)
+                {
+                    gasContents -= 1f;
+                    PrintStats();
+                    yield return new WaitForSeconds(0.1f);
+                }
                 gasContents = 0f;
                 PrintStats();
+                UpdatePreyHealthbars();
             }
             else if (stomachContents + intestineContents > 2f && Random.Range(0, Mathf.Max(3, 10 - imageIndex)) == 0)
             {
@@ -1271,12 +1285,12 @@ public class MainLoop : MonoBehaviour
         recordButton.GetComponent<Collider2D>().enabled = false;
         medicineButtons[7].SetActive(false);
         float nonWombContents = stomachContents + intestineContents + gasContents;
-        if (activeSodaContents > 0.1999f && stomachContents + gasContents < 14f)
+        if (activeSodaContents > 0.1999f)// && stomachContents + gasContents < 14f)
         {
             faces.SetCounterTo(10);
             gulpPlayer.PlayRandom();
             yield return new WaitForSeconds(1.2f);
-            gurglePlayer.PlayRandom();
+            gurglePlayer.PlayAtIndex(0);
             if (nonWombContents < 4f)
             {
                 faces.SetCounterTo(11);
@@ -1304,7 +1318,7 @@ public class MainLoop : MonoBehaviour
             {
                 faces.SetCounterTo(3);
                 stuffedMoansPlayer.PlayRandom();
-                gurglePlayer.PlayRandom();
+                gurglePlayer.PlayAtIndex(0);
             }
             if (nonWombContents < 6f && nonWombContents + 0.2f > 6f)
             {
@@ -1328,13 +1342,13 @@ public class MainLoop : MonoBehaviour
             gasContents += 0.2f;
             PrintStats();
             yield return new WaitForSeconds(0.1f);
-            if (stomachContents + gasContents >= 14f)
+            /*if (stomachContents + gasContents >= 24f)
             {
                 activeSodaContents = 0f;
                 StartCoroutine(plapsPlayer.PlayCustomWaitFor(burpSounds[gasContents > 0.5f ? 1 : 0], stuffedMoansPlayer.GetComponent<AudioSource>()));
                 StartCoroutine(ChangeFaceDuringClip(stuffedMoansPlayer, burpSounds[gasContents > 0.5f ? 1 : 0].length + 0.1f, 0.08f));
                 PrintStats();
-            }
+            }*/
         }
         if (activeSodaContents > 0f)
         {
@@ -1390,7 +1404,7 @@ public class MainLoop : MonoBehaviour
         medicineButtons[4].SetActive(hungerTimer < 10);
         medicineButtons[5].SetActive(!tookCaffeine);
         medicineButtons[6].SetActive(!usedViagra);
-        medicineButtons[7].SetActive(activeSodaContents > 0f && stomachContents + gasContents < 14f);
+        medicineButtons[7].SetActive(activeSodaContents > 0f);// && stomachContents + gasContents < 24f);
 
         medicinePrices[3] = ((achievements[10] && fetusCount == 0) ? (2000 + 2000 * Mathf.Min(fertilityBonus, 4)) : 1000);
 
@@ -1477,7 +1491,7 @@ public class MainLoop : MonoBehaviour
                 break;
             case 9:
                 achievementMessage = "Queen of Kebabs: Earn a total of $10000 through streaming.";
-                rewardMessage = "Reward: stream every day";
+                rewardMessage = "Reward: stream every day \n+ berserk mode";
                 break;
             case 10:
                 achievementMessage = "Seed of Destiny: Deliver a perfectly healthy baby.";
@@ -1577,7 +1591,7 @@ public class MainLoop : MonoBehaviour
                 case 9:
                     achievementName = "Queen of Kebabs";
                     achievementDescription = "Earn a total of $10000 through streaming.";
-                    rewardMessage = "stream every day";
+                    rewardMessage = "stream every day + berserk mode";
                     break;
                 case 10:
                     achievementName = "Seed of Destiny";
@@ -2360,7 +2374,7 @@ public class MainLoop : MonoBehaviour
             displayedEarnings = 0;
             int foodEaten = 0;
             int sodaDrunkOnStream = 0;
-            bool berserkMode = false;          
+            bool berserkMode = false;
             int plateIndex = 0;
             int maxSize = imageIndex;
             //lastJiggledSize = (imageIndex >= 6 ? (imageIndex - 1) : 5);
@@ -2486,9 +2500,9 @@ public class MainLoop : MonoBehaviour
                 if (fedDuringStream || (!isStreaming && (Input.GetKeyDown(KeyCode.Space) || (!alwaysUseEatingAnimation && Input.GetMouseButtonDown(0) && cursor.GetAllColliderNames(5).Contains("streaming_food") && !isStreaming))))
                 {
                     achievementText.text = "";
-
                     if ((stomachContents + gasContents < adjustedStomachCapacity - 0.0001f || (berserkMode && stomachContents + gasContents < 23.6001f)) && !isNauseous && (sodaMode ? sodaStock : foodStock) > 0)
                     {
+                        recordButton.GetComponent<Collider2D>().enabled = false;
                         babiesKicking = false;
                         //kickTimer = 0f;
                         //playingDigestionSounds = false;
@@ -2572,6 +2586,7 @@ public class MainLoop : MonoBehaviour
                                 foodDescription = "You're not done yet...";
                                 foodText.text = foodDescription;
                                 PrintStats();
+                                UpdatePreyHealthbars();
                                 if (stomachContents + gasContents > stomachCapacity * trainingModifier) slowdownMultiplier = 1f + (stomachContents + gasContents - stomachCapacity * trainingModifier) / (stomachCapacity * trainingModifier * 3);
                                 if (fedDuringStream || alwaysUseEatingAnimation)
                                 {
@@ -2629,6 +2644,7 @@ public class MainLoop : MonoBehaviour
                                 if (stomachContents + gasContents >= 24f) break;
                             }
                             achievementButton.GetComponent<Collider2D>().enabled = initialButtonState;
+                            recordButton.GetComponent<Collider2D>().enabled = !isStreaming && !isAsleep && daysUntilNextStream <= 0;
                         }
                         //mouthSprite.transform.localPosition = mouthSpriteStartPos;
                         recordButton.GetComponent<Collider2D>().enabled = !isStreaming && !isAsleep && daysUntilNextStream <= 0;
@@ -2706,14 +2722,14 @@ public class MainLoop : MonoBehaviour
                                 }
                             }                           
                         }
-                        if (gasContents > 0f && stomachContents + intestineContents >= 20f)// && !gaspPlayer.GetComponent<AudioSource>().isPlaying)
+                        /*if (gasContents > 0f && stomachContents + intestineContents >= 20f)// && !gaspPlayer.GetComponent<AudioSource>().isPlaying)
                         {
                             while (gaspPlayer.GetComponent<AudioSource>().isPlaying) yield return null;
                             StartCoroutine(plapsPlayer.PlayCustomWaitFor(burpSounds[gasContents > 0.5f ? 1 : 0], stuffedMoansPlayer.GetComponent<AudioSource>()));
                             StartCoroutine(ChangeFaceDuringClip(stuffedMoansPlayer, burpSounds[gasContents > 0.5f ? 1 : 0].length + 0.1f, 0.08f));
                             gasContents = 0f;
                             //PrintStats();
-                        }
+                        }*/
                         UpdatePreyHealthbars();
                         UpdateMedicineText();
                         PrintStats();
@@ -2782,8 +2798,11 @@ public class MainLoop : MonoBehaviour
                                 case 4:
                                     foodDescription = "With great effort, you manage to swallow a fourth prey.";
                                     break;
+                                case 5:
+                                    foodDescription = "With tremendous effort, you manage to finish swallowing your fifth prey.";
+                                    break;
                                 default:
-                                    foodDescription = "You're not supposed to be able to swallow more than 4. What happened??";
+                                    foodDescription = "You're not supposed to be able to swallow more than 5. What happened??";
                                     break;
                             }
 
@@ -3072,7 +3091,7 @@ public class MainLoop : MonoBehaviour
                     chatButton.GetComponent<Collider2D>().enabled = false;
                     chatButton.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.2f);
                     interactedWithChat = true;
-                    eligibleInteractions[2] = false;
+                    eligibleInteractions[2] = GetPreyCount() == 4 && achievements[9];
                     eligibleInteractions[3] = foodStock + sodaStock > 0;
                     eligibleInteractions[4] = imageIndex - (int)chubVolume > 3;
                     eligibleInteractions[5] = pregnancyDays >= 20 && imageIndex >= 6;
@@ -3091,8 +3110,9 @@ public class MainLoop : MonoBehaviour
                     if (eligibleInteractions[4] && !alreadySeenInteractions[4]) interactionIndex = 4;
                     if (eligibleInteractions[7] && !alreadySeenInteractions[7]) interactionIndex = 7;
                     if (eligibleInteractions[3] && stomachContents + gasContents >= stomachCapacity * trainingModifier * hungerModifier && !alreadySeenInteractions[3]) interactionIndex = 3;
-                    if (eligibleInteractions[3] && preyOutside + preyInside == 0 && startedEmpty && stomachContents + intestineContents >= 21.6f && !berserkMode) interactionIndex = 3;
-                    //interactionIndex = 8; //debug only
+                    if (eligibleInteractions[3] && achievements[9] && preyOutside + preyInside == 0 && startedEmpty && stomachContents + intestineContents >= 21.6f && !berserkMode) interactionIndex = 3;
+                    if (eligibleInteractions[2] && !alreadySeenInteractions[2]) interactionIndex = 2;
+                    //interactionIndex = 4; //debug only
 
                     string subMessage = "";
                     string subMessage2 = "";
@@ -3193,11 +3213,14 @@ public class MainLoop : MonoBehaviour
                             if (totalDigestiveContents < 9f) faces.SetCounterTo(1);
                             break;
                         case 2://digestion sounds
-                            bellyText.text = "\"can you do tummy noises pls\"\n\nYou oblige and hold the microphone against your belly.";
-                            faces.SetCounterTo(0);
-                            playingDigestionSounds = true;
-                            hungryDigestionSounds.Mute(!(toggleButtons[1].isActive && stomachContents + intestineContents == 0f && hungerModifier > 1.7f));
-                            stuffedDigestionSounds.Mute(!(toggleButtons[1].isActive && stomachContents + intestineContents >= stomachCapacity * trainingModifier));
+                            bellyText.text = "With your belly stretched to a gigantic size by four squirming prey, you're certain that there is nothing more you need to prove to anyone. Your mind is overwhelmed by the feeling of unimaginable fullness, amplified further by the near constant sensation of all the prey struggling inside of you, and you are barely able to form a coherent thought.\n\nHowever, one eventually does emerge. \"Why stop at four?\"";
+                            faces.SetCounterTo(15);
+                            berserkMode = true;
+                            hungerText.text = "Hunger multiplier: ???";
+                            hungerText.color = Color.yellow;
+                            UpdateOverlayText();
+                            preyOutside++;
+                            preySpawner.SpawnPrey();
                             break;
                         case 3://how much more
                             int amount = (int)Mathf.Ceil(((stomachCapacity * trainingModifier * hungerModifier) - stomachContents - gasContents) / 0.4f);
@@ -3209,7 +3232,7 @@ public class MainLoop : MonoBehaviour
                             else
                             {
                                 subMessage = "You tell them that you are stuffed to the limit, " + ((hungerModifier >= 4.4f && intestineContents + stomachContents >= 21.6f ) ? "and it is physically impossible to stuff yourself any further." : "but you might be able to force yourself to eat more with some encouragement from chat.");
-                                if (berserkMode && stomachContents < 18f)
+                                if (berserkMode && stomachContents < 24f)
                                 {
                                     subMessage = "Yes.";
                                     subMessage2 = "";
@@ -3239,7 +3262,7 @@ public class MainLoop : MonoBehaviour
                                     subMessage2 = "\n\nThough maybe not today. You feel like you could eat more on a day when you're feeling particularly strong cravings.";
                                     faces.SetCounterTo(0);
                                 }
-                                else if (preyOutside + preyInside == 0 && startedEmpty && stomachContents + intestineContents >= 21.6f && !berserkMode)
+                                else if (achievements[9] && preyOutside + preyInside == 0 && startedEmpty && stomachContents + intestineContents >= 21.6f && !berserkMode)
                                 {
                                     subMessage2 = " But is that really true? After all, you've already gotten this far, and there's still a decent amount of food left...\n\nAn overwhelming urge takes over. You will not be satisfied as long as there is anything edible within reach that is not yet inside your belly. Eat.";
                                     berserkMode = true;
@@ -3259,21 +3282,18 @@ public class MainLoop : MonoBehaviour
                             break;
                         case 4://guess how many babies
                             subMessage = "\"Oh, you're pregnant? Congratulations!!!\"";
-                            
+                            string shortVersion = (preyInside > 0 ? ((stomachContents - 4 * preyInside > 0f ? "your " : "the ") + preyInside + " prey") : "") + (stomachContents - 4 * preyInside > 0f ? ((preyInside > 0 ? " and " : "") + (stomachContents - 4 * preyInside >= 4f ? ("the " + (stomachContents - 4 * preyInside >= 8f ? "massive amount of" : "huge amount of")) : "all the") + " food resting inside.") : " resting inside.");
+
                             if (totalBellyContents >= 5f) subMessage = "\"She definitely looks pregnant. Imagine if she was just trolling us with a food baby though\"";
                             if (totalBellyContents >= 7f) subMessage = "\"I thought she was already in her third trimester. is this a trick question?\"";
                             if (totalBellyContents >= 9f) subMessage = "\"She's way too big for a single pregnancy. I think maybe twins?\"";
                             if (totalBellyContents >= 11f) subMessage = "\"she's fucking HUGE!! is she having triplets?\"";
-                            if (totalBellyContents >= 13f) subMessage = "\"guys I did the math, based on her size she looks like she's carrying " + (int)Mathf.Ceil((totalBellyContents - 6) / 2) + " babies, full term\"";
-                            int foodBabyCount = (int)(Mathf.Max(1, Mathf.Ceil(totalBellyContents - gasContents - chubVolume - 6) / 2)) - (int)Mathf.Max(0, (wombContents - 6) / 2);
+                            if (totalBellyContents >= 13f) subMessage = "\"guys I did the math, based on her size she looks like she's carrying " + (int)Mathf.Ceil((totalBellyContents - 6) / 2) + " babies, full term\"";                            
                             subMessage2 = "You tell them to look forward to how much bigger you'll be when the stream ends.";
                             if (stomachContents + intestineContents + coomContents > 1f)
                             {
-                                string descriptor = "all food.";
-                                if (stomachContents + intestineContents == 0f) descriptor = "all \"food\".";
-                                if (liquidContents > 0f && (liquidContents + intestineLiquidContents) / (stomachContents + intestineContents) > 0.5f) descriptor = "all food and soda.";
-                                if (liquidContents > 0f && liquidContents + intestineLiquidContents == stomachContents + intestineContents) descriptor = "all soda.";
-                                subMessage2 = "The rest is " + descriptor + (coomContents >= 0.4f ? " (You decide not to tell them what else is in there.)" : "");
+                                subMessage2 = "The rest of your belly size is the result of " + shortVersion;
+                                if (coomContents > 1f) subMessage2 += " (You decide not to tell them what else is in there.)";
                             }
                             string trimester = "are in roughly your first trimester. ";
                             if (pregnancyDays > 13) trimester = "are in roughly your second trimester. ";
@@ -3281,8 +3301,8 @@ public class MainLoop : MonoBehaviour
                             if (pregnancyDays > 39) trimester = "your pregnancy has reached full term. ";
                             if (pregnancyDays > 4)
                             {
-                                bellyText.text = "You ask some newly-joined viewers to guess how many babies you are carrying right now.\n\n" + subMessage + (alreadySeenInteractions[4] ? ("\n\nYou let the other chatters tell the newcomers about the " + (fetusCount == 1 ? "single baby" : (fetusCount + " babies")) + (foodBabyCount > 0 ? (" (and " + foodBabyCount + " food bab" + (foodBabyCount == 1 ? "y)" : "ies)")) : "") + " in your belly.") : "\n\nAfter a while, you reveal that you are carrying " + fetusCount + (fetusCount == 1 ? " baby" : " babies") + " and " + trimester + subMessage2);
-                                if (totalDigestiveContents < 9f) faces.SetCounterTo(1);
+                                bellyText.text = "You ask some newly-joined viewers to guess how many babies you are carrying right now.\n\n" + subMessage + (alreadySeenInteractions[4] ? ("\n\nYou let the other chatters tell the newcomers that you are carrying " + (fetusCount == 1 ? "1 baby" : (fetusCount + " babies")) + (preyInside > 0 ? (" and " + preyInside + " prey") : "") + " in your belly" + ((stomachContents - 4 * preyInside > 0.3f) ? ", and the rest is all food." : ".")) : "\n\nAfter a while, you reveal that you are carrying " + fetusCount + (fetusCount == 1 ? " baby" : " babies") + " and " + trimester + subMessage2);
+                                faces.SetCounterTo(0);
                                 if (!alreadySeenInteractions[4] && fetusCount > 1)
                                 {
                                     switch (fetusCount)
@@ -3318,12 +3338,13 @@ public class MainLoop : MonoBehaviour
                             }
                             else if (pregnancyDays > 0)
                             {
-                                bellyText.text = "You ask some newly-joined viewers to guess how many babies you are carrying right now.\n\n" + subMessage + (alreadySeenInteractions[4] ? ("\n\nYou let the other chatters tell the newcomers that you are still in the early stages of pregnancy, and your " + GetBellyDescriptor() + " belly is the result of the " + (foodBabyCount > 1 ? (foodBabyCount + " food babies resting inside.") : "food baby resting inside.")) : ("\n\nAfter a while, you reveal that " + (wombContents >= 1f ? "while it's still early, " : "") + "you're pretty sure that you are pregnant, " + (wombContents >= 1f ? "most likely with multiples based on how fast your belly is growing." : "but it's too early to tell how many.") + " The " + GetBellyDescriptor() + " belly that they're seeing is the result of the " + (foodBabyCount > 1 ? (foodBabyCount + " food babies resting inside.") : "food baby resting inside.")));
-
+                                bellyText.text = "You ask some newly-joined viewers to guess how many babies you are carrying right now.\n\n" + subMessage + (alreadySeenInteractions[4] ? ("\n\nYou let the other chatters tell the newcomers that you are still in the early stages of pregnancy, and your " + GetBellyDescriptor() + " belly is the result of " + shortVersion) : ("\n\nAfter a while, you reveal that " + (wombContents >= 1f ? "while it's still early, " : "") + "you're pretty sure that you are pregnant, " + (wombContents >= 1f ? "most likely with multiples based on how fast your belly is growing." : "but it's too early to tell how many.") + " The " + GetBellyDescriptor() + " belly that they're seeing is the result of " + shortVersion));
+                                faces.SetCounterTo(0);
                             }
                             else
                             {
-                                bellyText.text = "You ask some newly-joined viewers to guess how many babies you are carrying right now.\n\n" + subMessage + (alreadySeenInteractions[4] ? ("\n\nYou let the other chatters tell the newcomers that you are not pregnant, and your " + GetBellyDescriptor() + " belly is the result of the " + (foodBabyCount > 1 ? (foodBabyCount + " food babies resting inside.") : "food baby resting inside.")) : ("\n\nAfter a while, you reveal that you are not pregnant (yet), and the " + GetBellyDescriptor() + " belly that they're seeing is the result of the " + (foodBabyCount > 1 ? (foodBabyCount + " food babies resting inside.") : "food baby resting inside.")));
+                                bellyText.text = "You ask some newly-joined viewers to guess how many babies you are carrying right now.\n\n" + subMessage + (alreadySeenInteractions[4] ? ("\n\nYou let the other chatters tell the newcomers that you are not pregnant, and your " + GetBellyDescriptor() + " belly is the result of " + shortVersion) : ("\n\nAfter a while, you reveal that you are not pregnant (yet), and the " + GetBellyDescriptor() + " belly that they're seeing is the result of " + shortVersion));
+                                faces.SetCounterTo(0);
                             }
                             break;
                         case 5://babies kicking
@@ -3332,14 +3353,20 @@ public class MainLoop : MonoBehaviour
                             //faces.SetCounterTo(gasContents > 0f ? 10 : 11);
                             if (!achievements[5]) UpdateAchievements(5);
                             StartCoroutine(Bounce(0.3f));
-                            yield return StartCoroutine(BellyJiggle(true));
+                            if (Mathf.Floor(Mathf.Round((stomachContents + intestineContents + gasContents) * 1000) / 1000) >= 5)
+                            {
+                                stuffedMoansPlayer.PlayRandom();
+                                if (stomachContents + intestineContents > 1.5f && Random.Range(0, Mathf.Max(0, 8 - imageIndex)) == 0) gurglePlayer.PlayAtIndex(stomachContents + intestineContents > 10f ? 1 : 0);
+                            }
+                            yield return StartCoroutine(BellyJiggle(false));
                             babiesKicking = true;
                             kickTimer = Random.Range(2.5f, 5f);                          
                             break;
                         case 6://dishes
-                            subMessage = "Your round tummy presses into the counter, leaving you without much room to work with";
-                            if (imageIndex > 7) subMessage = "You have to rest your huge belly on the edge of the sink to make room";
-                            if (imageIndex > 13) subMessage = "You have to lean forward with your enormous belly pressed against the front of the counter in order to reach the sink";
+                            subMessage = "Your round tummy presses into the counter, leaving you without much room to work with, but you manage to make some decent progress. ";
+                            if (imageIndex > 7) subMessage = "You have to rest your huge belly on the edge of the sink to make room, but you manage to make some decent progress. ";
+                            if (imageIndex > 13) subMessage = "You have to lean forward with your enormous belly pressed against the front of the counter in order to reach the sink, but you manage to at least wash a few dishes. ";
+                            if (imageIndex > 19) subMessage = "Unfortunately, it is impossible to reach the sink with your gigantic belly blocking the way. Nevertheless, you keep trying a few times before giving up, and chat seems to enjoy watching you struggle. ";
                             subMessage2 = "\n\nWhile you move your body, you feel some of your stomach contents flow into the lower parts of your abdomen, freeing up some additional room.";
                             for (int i = 0; i < 2; i++)
                             {
@@ -3389,16 +3416,17 @@ public class MainLoop : MonoBehaviour
                                     PrintStats();
                                     if (stomachContents + gasContents <= (intestineContents + wombContents + coomContents) && topHeavyAtStart && imageIndex > 3)
                                     {
-                                        gurglePlayer.PlayRandom();
+                                        gurglePlayer.PlayAtIndex(0);
                                         topHeavyAtStart = false;
                                     }
                                 }
                                 else if (i == 0)
                                 {
-                                    subMessage2 = "\n\nWhile you move your body, you feel your belly, thoroughly stuffed all the way from your stomach to intestines, slowly churning away at the massive meal inside.";
+                                    subMessage2 = "\n\nAs you move your body, you feel your belly, thoroughly stuffed all the way from your stomach to intestines, slowly churning away at the massive meal inside.";
+                                    gurglePlayer.PlayAtIndex(1);
                                 }
                             }
-                            bellyText.text = "You are too full to eat another bite, so you decide it's a good time to take a break and wash some dishes. " + subMessage + ", but you manage to make some decent progress." + subMessage2;
+                            bellyText.text = "You are too full to eat another bite, so you decide it's a good time to take a break and wash some dishes. " + subMessage + subMessage2;
                             faces.SetCounterTo(0);
                             holdFaceDuration = 0.3f;
                             StartCoroutine(Bounce(0.3f));
@@ -3406,7 +3434,7 @@ public class MainLoop : MonoBehaviour
                             yield return StartCoroutine(BellyJiggle(false));
                             break;
                         case 7://prey taunt
-                            bellyText.text = "\"is three the limit? that's too bad, I wanted to see her try to swallow one more\"\n\nIs that meant to be a challenge? You weren't planning to do it, but with your pride at stake, you decide to try to push past your limits. As long as there's still a tiny bit of room left in your stomach, it might just be possible.\n\n1 additional prey has spawned.";
+                            bellyText.text = "\"is three the limit? that's too bad, I wanted to see her try to swallow one more\"\n\nIs that meant to be a challenge? You weren't planning to do it, but with your pride at stake, you decide to try to push past your limits. As long as there's still a tiny bit of room left in your stomach, it might just be possible to fit a fourth one in there.";
                             canSwallowFinalPrey = true;
                             preyOutside++;
                             preySpawner.SpawnPrey();
@@ -3438,7 +3466,7 @@ public class MainLoop : MonoBehaviour
                         faces.SetCounterTo(6);
                         holdFaceDuration = 1.5f;
                     }
-                    else if (foodStock == 0)
+                    else if (foodStock + sodaStock == 0)
                     {
                         foodDescription = "You can't start a mukbang stream without any food.";
                     }
@@ -3456,7 +3484,7 @@ public class MainLoop : MonoBehaviour
                         chatButton.GetComponent<Collider2D>().enabled = true;
                         chatButton.GetComponent<SpriteRenderer>().color = Color.white;
                         startingSize = imageIndex;
-                        berserkMode = false;
+                        //berserkMode = false;
                         hungerText.text = "Hunger multiplier: " + hungerModifier + "x";
                         hungerText.color = Color.white;
                         UpdateOverlayText();
@@ -3507,16 +3535,18 @@ public class MainLoop : MonoBehaviour
                             hungerText.color = Color.yellow;
                             UpdateOverlayText();
                             faces.SetCounterTo(15);
-                            while (preyInside + preyOutside < 4)
+                            recordButton.GetComponent<Collider2D>().enabled = false;
+                            while (preyInside + preyOutside < 5)
                             {
                                 preyOutside++;
                                 preySpawner.SpawnPrey();
                                 yield return new WaitForSeconds(0.25f);
                             }
+                            recordButton.GetComponent<Collider2D>().enabled = !isStreaming && !isAsleep && daysUntilNextStream <= 0;
                             UpdatePreyHealthbars();
 
-                            foodStock = Mathf.Max(foodStock, 65 - (int)((intestineContents + stomachContents - 4 * (preyInside) + 0.001f) / 0.4f));
-                            if (foodStock > 60) foodStock = 60;
+                            foodStock = Mathf.Max(foodStock, 60 - (int)((intestineContents + stomachContents - 4 * (preyInside) + 0.001f) / 0.4f));
+                            sodaStock = 20;
                             foodButton.GetComponent<Collider2D>().enabled = foodStock < 60 && foodMinigameAvailable && !isStreaming;
                             foodButton.GetComponent<SpriteRenderer>().color = ((foodStock < 60 && foodMinigameAvailable && !isStreaming) ? Color.white : new Color(1f, 1f, 1f, 0.2f));
                         }
@@ -3649,11 +3679,11 @@ public class MainLoop : MonoBehaviour
                     PrintStats();
                     UpdatePreyXray();
                     UpdatePreyHealthbars();
-                    /*Debug.Log(Time.deltaTime);
+                    Debug.Log(Time.deltaTime);
                     if (Input.GetKey(KeyCode.LeftShift) && cursor.transform.position.x > -1 && cursor.transform.position.x < 6.5)
                     {
                         UpdateAchievements((int)((cursor.transform.position.x + 1) * 2));
-                    }*/
+                    }
                 }
 
                 if (clickedButtonName == "antiemetic")// && intestineMultiplier < 2f)
@@ -3762,7 +3792,7 @@ public class MainLoop : MonoBehaviour
                     PrintStats();
                     if (stomachContents + gasContents <= (intestineContents + wombContents + coomContents) && topHeavyAtStart && imageIndex > 4)
                     {
-                        gurglePlayer.PlayRandom();
+                        gurglePlayer.PlayAtIndex(0);
                         topHeavyAtStart = false;
                     }
                     UpdateMedicineText();
@@ -4027,7 +4057,7 @@ public class MainLoop : MonoBehaviour
                         faces.SetCounterTo(9);
                         stuffedMoansPlayer.PlayRandom();
                     }
-                    gurglePlayer.PlayRandom();
+                    gurglePlayer.PlayAtIndex(stomachContents + intestineContents > 10f ? 1 : 0);
                     yield return StartCoroutine(BellyJiggle(false, 0.3f));
                     yield return StartCoroutine(BellyJiggle(false, 0.2f));
                     yield return new WaitForSeconds(0.2f);
@@ -4047,7 +4077,7 @@ public class MainLoop : MonoBehaviour
                 yield return StartCoroutine(BellyJiggle(false));
             }
 
-            if (activeSodaContents >= 0.1f && stomachContents + gasContents < 14f)
+            if (activeSodaContents >= 0.1f)// && stomachContents + gasContents < 24f)
             {
                 gasContents += Mathf.Max(0.1f, (int)(activeSodaContents / 0.4f) * 0.1f);
                 activeSodaContents -= Mathf.Max(0.1f, (int)(activeSodaContents / 0.4f) * 0.1f);
@@ -4440,7 +4470,7 @@ public class MainLoop : MonoBehaviour
             {
                 foodStock++;
             }
-            if (stomachContents + gasContents <= (intestineContents + wombContents + coomContents) && topHeavyAtStart && imageIndex > 4) gurglePlayer.PlayRandom();
+            if (stomachContents + gasContents <= (intestineContents + wombContents + coomContents) && topHeavyAtStart && imageIndex > 4) gurglePlayer.PlayAtIndex(0);
             PrintStats();
 
             if (actualDays == 40 && currentTime == 23 && !achievements[11]) UpdateAchievements(11);
@@ -4523,7 +4553,7 @@ public class MainLoop : MonoBehaviour
                 break;
             case 10:
             case 11:
-                bellyDescription = "The equivalent of an entire family-sized Thanksgiving feast now sits inside your massively engorged belly. You are so full that it is getting difficult to breathe.";
+                bellyDescription = "The equivalent of an entire family-sized holiday feast now sits inside your massively engorged belly. You are so full that it is getting difficult to breathe.";
                 break;
             case 12:
             case 13:
@@ -4543,11 +4573,11 @@ public class MainLoop : MonoBehaviour
             case 21:
             case 22:
             case 23:
-                bellyDescription = "Every inch of your digestive tract is stretched like a balloon, and your massively overstuffed belly contains what feels like an entire ocean of " + ((liquidContents + intestineLiquidContents) / (stomachContents + intestineContents) > 0.8f ? "liquid" : "food") + ". You cannot even burp, as a burp would imply the existence of a pocket of air trapped somewhere in your enormously distended abdomen, and every last bit of space relieved by previous burps has already been " + (liquidContents / stomachContents > 0.8f ? "filled with even more liquid" : "crammed with even more food") + ". By volume, you are almost more food than girl at this point and you feel like you might burst if you force down one more bite.";
+                bellyDescription = "Every inch of your digestive tract is stretched like a balloon, and your massively overstuffed belly contains what feels like an entire ocean of " + ((liquidContents + intestineLiquidContents) / (stomachContents + intestineContents) > 0.8f ? "liquid" : "food") + ". Even burping has become difficult, as most of the space in your enormously distended abdomen relieved by previous burps has already been " + (liquidContents / stomachContents > 0.8f ? "filled with even more soda" : "crammed with even more food") + ". By volume, you are almost more food than girl at this point and you feel like you might burst if you force down one more bite.";
                 if (!achievements[3]) UpdateAchievements(3);
                 break;
             default:
-                bellyDescription = "What you just did was insane and you know it. Having pushed well past what should have been your absolute physical limit, your mind goes blank with pleasure as your gigantic belly desperately churns away at the " + (preyInside == 4 ? "mass of squirming prey" : "sheer volume of food") + " within it. Even before that last act of overindulgence, your belly was already engorged several times beyond its capacity... and now, the absurd amount of food inside your belly, densely compacted by the immense pressure, has stretched it to such an indescribably enormous size that it could just as easily fit an entire adult person inside.";
+                bellyDescription = "What you've done is insane and you know it. Having pushed well past what should have been your absolute physical limit, your mind goes blank with pleasure as your gigantic belly desperately churns away at the " + (preyInside == 4 ? "mass of squirming prey" : "sheer volume of food") + " within it. Even before that last act of overindulgence, your belly was already engorged several times beyond its capacity... and now, the absurd amount of food inside your belly, densely compacted by the immense pressure, has stretched it to such an indescribably enormous size that it could just as easily fit an entire adult person inside.";
                 if (!achievements[3]) UpdateAchievements(3);
                 break;
 
@@ -4751,10 +4781,10 @@ public class MainLoop : MonoBehaviour
                                 bellyDescription += ". \n\nYou take a moment to admire your belly in all of its glory, stretched to an enormous size by the " + IntToWord(fetusCount) + " babies tightly packed inside.";
                                 break;
                             case 21:
-                                bellyDescription += ". \n\nIt is almost difficult to believe that your absurdly huge belly can grow bigger still, but your eight babies still have a little bit of time left to finish growing.";
+                                bellyDescription += ". \n\nIt is almost difficult to believe that your absurdly huge belly can grow bigger still, but your " + IntToWord(fetusCount) + " babies still have a little bit of time left to finish growing.";
                                 break;
                             case 22:
-                                bellyDescription += ". \n\nYou've done it. You've carried eight babies to full term, and the sheer size of your belly serves as proof of what you've accomplished. It occupies the entire bottom third of your field of vision, and is so unimaginably heavy that it takes nearly all your strength just to walk a few steps.";
+                                bellyDescription += ". \n\nYou've done it. You've " + (fetusCount == 8 ? "carried eight babies to full term" : "reached a size equivalent to full-term octuplets") + ", and the sheer size of your belly serves as proof of what you've accomplished. It occupies the entire bottom third of your field of vision, and is so unimaginably heavy that it takes nearly all your strength just to walk a few steps.";
                                 break;
                             default:
                                 bellyDescription += ". \n\nWith the power of save editing, you've gone beyond even the limits of the game's own programming. Some visual inconsistencies may occur from now on, but if it means that your belly can grow even bigger, it surely must be worth it.";
@@ -4836,7 +4866,7 @@ public class MainLoop : MonoBehaviour
 
         coomStorageBar.localScale = new Vector3(coomStorage / 3f, coomStorageBar.localScale.y, 1);
 
-        barRatio = 0.4f * (16.8f / Mathf.Max(stomachContents + gasContents + chubVolume / 2, 16.8f));
+        barRatio = 0.4f * Mathf.Min((16.8f / Mathf.Max(stomachContents + gasContents + chubVolume / 2, 16.8f)), (23f / Mathf.Max(wombContents + coomContents, 23f)));
 
         stomachCapacityBar.localScale = new Vector3(stomachCapacity * trainingModifier * barRatio, stomachCapacityBar.localScale.y, 1);
         //stomachContentsBar.localScale = new Vector3(displayedStomachContents * barRatio, stomachContentsBar.localScale.y, 1);

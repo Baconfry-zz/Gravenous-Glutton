@@ -148,7 +148,7 @@ public class Prey : MonoBehaviour
                     if (Mathf.Abs(velocity.y) > velocityDamageThreshold) health -= 2;
                     velocity = new Vector2(velocity.x, Mathf.Abs(velocity.y) * dampeningMultiplier);
                 }
-                if (health < 0) health = 0;
+                if (health < 1) health = 1;
                 UpdateHealthBar();
                 if (Mathf.Abs(velocity.y) < 0.01f && transform.position.y <= -4.695f)
                 {

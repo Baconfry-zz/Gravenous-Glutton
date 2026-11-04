@@ -18,7 +18,9 @@ public class AudioPlayer : MonoBehaviour
 
     private bool isTransitioning;
     public bool constantPlaying = false;
+    public bool singleSource = false;
 
+    public float startingDelay = 0f;
     public float minimumDelay = 1f;
     public float maximumDelay = 1f;
     
@@ -65,12 +67,33 @@ public class AudioPlayer : MonoBehaviour
     public IEnumerator PlayConstantly()
     {
         yield return new WaitForSeconds(Random.Range(minimumDelay, maximumDelay));
+        yield return new WaitForSeconds(startingDelay);
         while (true)
         {
-            PlayRandom();
+            if (singleSource)
+            {
+                PlayRandomSelf();
+            }
+            else {
+                PlayRandom();
+            }
             while (source.isPlaying) yield return null;
             yield return new WaitForSeconds(Random.Range(minimumDelay, maximumDelay));
         }
+    }
+
+    public void PlayRandomSelf()
+    {
+        internalVolume = startingVolume;
+        int clipIndex = Random.Range(0, audioClips.Length);
+        for (int i = 0; i < 8; i++)
+        {
+            int newIndex = Random.Range(0, audioClips.Length);
+            if (newIndex != previousClipIndex) clipIndex = newIndex;
+        }
+        previousClipIndex = clipIndex;
+        source.clip = audioClips[clipIndex];
+        source.Play();
     }
 
     public void PlayRandom()
