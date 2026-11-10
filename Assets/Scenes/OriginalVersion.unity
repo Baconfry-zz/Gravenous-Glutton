@@ -789,6 +789,10 @@ MonoBehaviour:
   - it's getting crowded in there
   - i wish she'd eat me like that
   - she ate two??
+  - ??????????????
+  - this is BIBLICAL levels of greed
+  - to think that her cute little belly could fit five of those little guys in there.
+    insane
   achievements: 000000000000000000000000000000
   toggleButtons:
   - {fileID: 1791639019}
@@ -6382,6 +6386,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c6640fae25ab13c44bca9aebc207ee88, type: 3}
   - {fileID: 21300000, guid: 8a4d307880456ee4c89bf00893cedb5f, type: 3}
   - {fileID: 21300000, guid: f122473a249767742b51a4e9da26cc56, type: 3}
+  - {fileID: 21300000, guid: 96ccb6b322510e147b6f0f5b65f7bef1, type: 3}
   spriteRenderer: {fileID: 326876339}
   index: 0
 --- !u!1 &349038804
@@ -10339,6 +10344,7 @@ MonoBehaviour:
   mainLoop: {fileID: 46985235}
   sexMoverTransform: {fileID: 1342636224}
   sexualMoansPlayer: {fileID: 923365201}
+  shortSexualMoansPlayer: {fileID: 683529040}
   plapsPlayer: {fileID: 217673120}
   orgasmMoan: {fileID: 8300000, guid: 94bf784624fcefd4489d958b6c900485, type: 3}
   nutBuster: {fileID: 8300000, guid: bd477da77dd81074d93dfb726ae9e758, type: 3}
@@ -10347,6 +10353,7 @@ MonoBehaviour:
   climaxTransform: {fileID: 1474601653}
   speedMultiplier: 0
   amountReleased: 0
+  shortThreshold: 30
 --- !u!1 &632376413
 GameObject:
   m_ObjectHideFlags: 0
@@ -11129,6 +11136,160 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &683529037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 683529038}
+  - component: {fileID: 683529040}
+  - component: {fileID: 683529039}
+  m_Layer: 0
+  m_Name: Sexual_Moans_Short
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &683529038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683529037}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712413215}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &683529039
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683529037}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &683529040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683529037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e500a63161ebc824b94c99cff2f03b88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  audioClips:
+  - {fileID: 8300000, guid: 99afe966458277e498c9595e1284cec3, type: 3}
+  - {fileID: 8300000, guid: 53e9abe07fc3d5643a2cd8f3d79a2d94, type: 3}
+  - {fileID: 8300000, guid: 055b86968e9574c428412f6bedfd0d6e, type: 3}
+  - {fileID: 8300000, guid: d58efa16ad9acd1479f7ba922565b487, type: 3}
+  - {fileID: 8300000, guid: a0edb70c45ac97442b5f376277cb2814, type: 3}
+  tempSFX: {fileID: 2145716033106166202, guid: 988e8adab773e614fbc97bb2df8ebf4a, type: 3}
+  volumeMultiplier: 1
+  constantPlaying: 0
+  singleSource: 0
+  startingDelay: 0
+  minimumDelay: 1
+  maximumDelay: 1
 --- !u!1 &685137549
 GameObject:
   m_ObjectHideFlags: 0
@@ -14759,6 +14920,25 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 627cbe8727dd39743a78a53073117678, type: 3}
   - {fileID: 8300000, guid: d67f30a8b0c25b24181d3071bc714af5, type: 3}
   - {fileID: 8300000, guid: b0396d0c7ae6e0b43824fcf0533a4ac2, type: 3}
+  - {fileID: 8300000, guid: dabb781b15a5420428629afe73cbe7a9, type: 3}
+  - {fileID: 8300000, guid: c94d9c0c93ed353459432460116f5f1c, type: 3}
+  - {fileID: 8300000, guid: 98c575039df5e454db11660546b4abe2, type: 3}
+  - {fileID: 8300000, guid: d276340e6ebae954f9b7e520b09b33d4, type: 3}
+  - {fileID: 8300000, guid: 835519d6234191746a91d500139ca710, type: 3}
+  - {fileID: 8300000, guid: 19331d5d96bf57641a2806f66cbda9e7, type: 3}
+  - {fileID: 8300000, guid: af7ba741c2fb4e648a090fad335ad5a8, type: 3}
+  - {fileID: 8300000, guid: 7ec0198344481d44bbfe415607716d6f, type: 3}
+  - {fileID: 8300000, guid: 92b7b06c764d4a94b8019d3f4ee8de4b, type: 3}
+  - {fileID: 8300000, guid: 638f7286ea1ac82478b134b49bef145c, type: 3}
+  - {fileID: 8300000, guid: e9ca9affa72318740b9b7e9d6ae12a98, type: 3}
+  - {fileID: 8300000, guid: c06b4c5408041254e81698c611271c81, type: 3}
+  - {fileID: 8300000, guid: d436857c725d56744a128f5cdd12867e, type: 3}
+  - {fileID: 8300000, guid: cd37270c66812da48baa07acf364a5e3, type: 3}
+  - {fileID: 8300000, guid: 093bc389245291542a967dcdb4eddedd, type: 3}
+  - {fileID: 8300000, guid: 3099c201127356843a388675c8bc6e6a, type: 3}
+  - {fileID: 8300000, guid: 4168a27c91ca056468770d986a5a7c87, type: 3}
+  - {fileID: 8300000, guid: bb153b638a6907546822830732475986, type: 3}
+  - {fileID: 8300000, guid: 226762580c24e1544b457c742a306416, type: 3}
   tempSFX: {fileID: 2145716033106166202, guid: 988e8adab773e614fbc97bb2df8ebf4a, type: 3}
   volumeMultiplier: 1
   constantPlaying: 1
@@ -23839,6 +24019,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0e460c4707b96544b931dc197abfe79c, type: 3}
   - {fileID: 21300000, guid: d3a593bd9cf932942a20fe635ad67917, type: 3}
   - {fileID: 21300000, guid: 1859083d46078e745a4214e6a6864770, type: 3}
+  - {fileID: 21300000, guid: 931bd3b79c4efc642be0187008db38a3, type: 3}
+  - {fileID: 21300000, guid: 2f078013a94fc554390ff18d1ada86a0, type: 3}
+  - {fileID: 21300000, guid: 0eb653266cf50f241bf876eab20a1748, type: 3}
+  - {fileID: 21300000, guid: e7f89980a240df8419c624cdc9f03e7e, type: 3}
+  - {fileID: 21300000, guid: c1dec60bab3c73f4ca81e166a213e233, type: 3}
+  - {fileID: 21300000, guid: e59008acb8dc4b34e8419186f550b5d4, type: 3}
   spriteRenderer: {fileID: 1625904719}
   index: 0
 --- !u!60 &1625904722
@@ -25082,6 +25268,7 @@ Transform:
   m_Children:
   - {fileID: 1924049091}
   - {fileID: 923365199}
+  - {fileID: 683529038}
   - {fileID: 138607051}
   m_Father: {fileID: 1222122362}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -26096,7 +26283,7 @@ Transform:
   m_GameObject: {fileID: 1773859222}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 5.3, y: -8.5, z: 0}
+  m_LocalPosition: {x: 5.3, y: -8.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26503,6 +26690,25 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 627cbe8727dd39743a78a53073117678, type: 3}
   - {fileID: 8300000, guid: d67f30a8b0c25b24181d3071bc714af5, type: 3}
   - {fileID: 8300000, guid: b0396d0c7ae6e0b43824fcf0533a4ac2, type: 3}
+  - {fileID: 8300000, guid: dabb781b15a5420428629afe73cbe7a9, type: 3}
+  - {fileID: 8300000, guid: c94d9c0c93ed353459432460116f5f1c, type: 3}
+  - {fileID: 8300000, guid: 98c575039df5e454db11660546b4abe2, type: 3}
+  - {fileID: 8300000, guid: d276340e6ebae954f9b7e520b09b33d4, type: 3}
+  - {fileID: 8300000, guid: 835519d6234191746a91d500139ca710, type: 3}
+  - {fileID: 8300000, guid: 19331d5d96bf57641a2806f66cbda9e7, type: 3}
+  - {fileID: 8300000, guid: af7ba741c2fb4e648a090fad335ad5a8, type: 3}
+  - {fileID: 8300000, guid: 7ec0198344481d44bbfe415607716d6f, type: 3}
+  - {fileID: 8300000, guid: 92b7b06c764d4a94b8019d3f4ee8de4b, type: 3}
+  - {fileID: 8300000, guid: 638f7286ea1ac82478b134b49bef145c, type: 3}
+  - {fileID: 8300000, guid: e9ca9affa72318740b9b7e9d6ae12a98, type: 3}
+  - {fileID: 8300000, guid: c06b4c5408041254e81698c611271c81, type: 3}
+  - {fileID: 8300000, guid: d436857c725d56744a128f5cdd12867e, type: 3}
+  - {fileID: 8300000, guid: cd37270c66812da48baa07acf364a5e3, type: 3}
+  - {fileID: 8300000, guid: 093bc389245291542a967dcdb4eddedd, type: 3}
+  - {fileID: 8300000, guid: 3099c201127356843a388675c8bc6e6a, type: 3}
+  - {fileID: 8300000, guid: 4168a27c91ca056468770d986a5a7c87, type: 3}
+  - {fileID: 8300000, guid: bb153b638a6907546822830732475986, type: 3}
+  - {fileID: 8300000, guid: 226762580c24e1544b457c742a306416, type: 3}
   tempSFX: {fileID: 2145716033106166202, guid: 988e8adab773e614fbc97bb2df8ebf4a, type: 3}
   volumeMultiplier: 1
   constantPlaying: 1
@@ -31005,7 +31211,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   audioClips:
   - {fileID: 8300000, guid: 78d01a302a9f9cc43a940ce7f21b2631, type: 3}
-  - {fileID: 8300000, guid: 176a00c94802f5741829de402dce747e, type: 3}
+  - {fileID: 8300000, guid: 3099c201127356843a388675c8bc6e6a, type: 3}
+  - {fileID: 8300000, guid: 4168a27c91ca056468770d986a5a7c87, type: 3}
+  - {fileID: 8300000, guid: bb153b638a6907546822830732475986, type: 3}
+  - {fileID: 8300000, guid: cd37270c66812da48baa07acf364a5e3, type: 3}
+  - {fileID: 8300000, guid: c06b4c5408041254e81698c611271c81, type: 3}
+  - {fileID: 8300000, guid: e9ca9affa72318740b9b7e9d6ae12a98, type: 3}
+  - {fileID: 8300000, guid: 835519d6234191746a91d500139ca710, type: 3}
   tempSFX: {fileID: 2145716033106166202, guid: 988e8adab773e614fbc97bb2df8ebf4a, type: 3}
   volumeMultiplier: 1
   constantPlaying: 0
@@ -31447,8 +31659,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 4c9e1a020899dd04c9d41abe4e5b0192, type: 3}
   - {fileID: 8300000, guid: 7be3160f9db398f40818e49f3a8df576, type: 3}
   - {fileID: 8300000, guid: e10a7f70d6c881f4494ee99231a2235a, type: 3}
-  - {fileID: 8300000, guid: 1d3395500132c31409e60f7bb309fae7, type: 3}
-  - {fileID: 8300000, guid: 0d9a54727930a1044b35af71f396d67c, type: 3}
+  - {fileID: 8300000, guid: 8e2e598d99b57a146aa1e70b8d48f114, type: 3}
+  - {fileID: 8300000, guid: 627cbe8727dd39743a78a53073117678, type: 3}
   tempSFX: {fileID: 2145716033106166202, guid: 988e8adab773e614fbc97bb2df8ebf4a, type: 3}
   volumeMultiplier: 1
   constantPlaying: 1

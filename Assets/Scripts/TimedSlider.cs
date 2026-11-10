@@ -29,6 +29,7 @@ public class TimedSlider : MonoBehaviour
     [SerializeField] private Transform sexMoverTransform;
 
     [SerializeField] private AudioPlayer sexualMoansPlayer;
+    [SerializeField] private AudioPlayer shortSexualMoansPlayer;
     [SerializeField] private AudioPlayer plapsPlayer;
     //[SerializeField] private AudioPlayer coomPlayer;
     [SerializeField] private AudioClip orgasmMoan;
@@ -45,6 +46,7 @@ public class TimedSlider : MonoBehaviour
     private bool canceledSex = false;
     private bool autoMode = false;
     public float amountReleased;
+    public int shortThreshold = 30;
     
     void Awake()
     {
@@ -105,7 +107,7 @@ public class TimedSlider : MonoBehaviour
                 StartCoroutine(mainLoop.BellyJiggle(false));
                 if (mainLoop.nakedMode && mainLoop.breastIndex > 0 && Random.Range(0, 100000) < mainLoop.bankedCalories - 40000) StartCoroutine(mainLoop.CreateMilkStream(1, 0.05f, 0f));
                 plapsPlayer.PlayRandom();
-                sexualMoansPlayer.PlayRandom();
+                shortSexualMoansPlayer.PlayRandom();
             }
         }
         else if (((Input.GetMouseButtonDown(0)) || Input.GetKeyDown(KeyCode.Space) || (value == 10f && autoMode && !canceledSex && !(climax > 10f && volume + 190f < maxVolume))) && !clickedThisCycle && !mainLoop.clickedButtonName.StartsWith("toggle") && !canceledSex)
@@ -121,7 +123,7 @@ public class TimedSlider : MonoBehaviour
             StartCoroutine(mainLoop.BellyJiggle(false));
             if (mainLoop.nakedMode && mainLoop.breastIndex > 0 && Random.Range(0, 100000) < mainLoop.bankedCalories - 40000) StartCoroutine(mainLoop.CreateMilkStream(1, 0.05f, 0f));
             plapsPlayer.PlayRandom();
-            sexualMoansPlayer.PlayRandom();
+            if (climax > shortThreshold) { shortSexualMoansPlayer.PlayRandom(); } else { sexualMoansPlayer.PlayRandom(); }
         }
         if (Input.GetKeyDown(KeyCode.Return) && climax < 200f && amountReleased == 0f)
         {
@@ -143,7 +145,7 @@ public class TimedSlider : MonoBehaviour
             StartCoroutine(mainLoop.BellyJiggle(false));
             if (mainLoop.nakedMode && mainLoop.breastIndex > 0 && Random.Range(0, 100000) < mainLoop.bankedCalories - 40000) StartCoroutine(mainLoop.CreateMilkStream(1, 0.05f, 0f));
             plapsPlayer.PlayRandom();
-            sexualMoansPlayer.PlayRandom();
+            if (climax > shortThreshold) { shortSexualMoansPlayer.PlayRandom(); } else { sexualMoansPlayer.PlayRandom(); }
         }
         screenFlash.color = new Color(screenFlash.color.r, screenFlash.color.g, screenFlash.color.b, climax / 1000f);
         volumeText.text = "VOLUME:           L / " + (Mathf.Round(maxVolume * 100) / 10000) + "L";

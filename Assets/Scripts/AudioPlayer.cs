@@ -51,6 +51,11 @@ public class AudioPlayer : MonoBehaviour
 
     }
 
+    public int GetClipsCount()
+    {
+        return audioClips.Length;
+    }
+
     public void Mute(bool state)
     {
         source.mute = state;
