@@ -72,6 +72,7 @@ public class SaveData
     public bool ampmMode;
     public bool nakedMode;
     public bool transparentSideview;
+    public int glassesIndex;
     public int backgroundIndex;
     public int breastOverride;
     public int version;

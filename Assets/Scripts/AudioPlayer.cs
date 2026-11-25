@@ -124,6 +124,29 @@ public class AudioPlayer : MonoBehaviour
         }*/
     }
 
+    public void PlayRandom(float overrideDuration)
+    {
+        internalVolume = startingVolume;
+        int clipIndex = Random.Range(0, audioClips.Length);
+        for (int i = 0; i < 8; i++)
+        {
+            int newIndex = Random.Range(0, audioClips.Length);
+            if (newIndex != previousClipIndex) clipIndex = newIndex;
+        }
+        previousClipIndex = clipIndex;
+        GameObject newSFX = Instantiate(tempSFX, transform.position, Quaternion.identity);
+        newSFX.transform.parent = this.transform;
+        newSFX.GetComponent<AudioSource>().clip = audioClips[clipIndex];
+        newSFX.GetComponent<AudioSource>().mute = source.mute;
+        newSFX.GetComponent<AudioSource>().Play();
+
+        Destroy(newSFX, overrideDuration);
+        /*if (!source.isPlaying)
+        {
+            
+        }*/
+    }
+
     public void PlayRandomNoOverlap()
     {
         internalVolume = startingVolume;
@@ -145,6 +168,18 @@ public class AudioPlayer : MonoBehaviour
             yield return null;
         }
         yield return null;
+        internalVolume = 1f;
+        this.source.clip = clip;
+        this.source.Play();
+    }
+
+    public IEnumerator PlayCustomWaitFor(AudioClip clip, AudioSource source, float extraDelay)
+    {
+        while (source.isPlaying)
+        {
+            yield return null;
+        }
+        yield return new WaitForSeconds(extraDelay);
         internalVolume = 1f;
         this.source.clip = clip;
         this.source.Play();
