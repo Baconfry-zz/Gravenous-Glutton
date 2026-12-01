@@ -275,6 +275,7 @@ public class MainLoop : MonoBehaviour
     Color oldColor = new Color(1f, 1f, 1f, 0.1019608f);
 
     float lastHourTransition;
+    float hiccupDelay = 0f;
 
     float displayedStomachContents;
     float displayedIntestineContents;
@@ -286,6 +287,7 @@ public class MainLoop : MonoBehaviour
     int displayedEarnings;
 
     int imageIndex = 0;
+    int trueImageIndex = 0;
     int startingSize = 0;
     int lastJiggledSize = 5;
     [SerializeField] Sprite[] characterSpritesBtm = new Sprite[84];
@@ -1313,7 +1315,7 @@ public class MainLoop : MonoBehaviour
         if (activeSodaContents > 0.1999f)// && stomachContents + gasContents < 14f)
         {
             faces.SetCounterTo(10);
-            gulpPlayer.PlayRandom();
+            gulpPlayer.PlayRandomSelf();
             yield return new WaitForSeconds(1.2f);
             gurglePlayer.PlayCustom(gurgleSound);
             if (nonWombContents < 4f)
@@ -1893,6 +1895,18 @@ public class MainLoop : MonoBehaviour
         coomContents = Mathf.Round(coomContents * 10000) / 10000;
     }
 
+    IEnumerator DelayedHiccup()
+    {
+        while (hiccupDelay > 0f) yield return null;
+        yield return new WaitForSeconds(holdFaceDuration);
+        holdFaceDuration = 0.01f;
+        mouthSprite.enabled = false;
+        float delay = Random.Range(0.6f, 1f);
+        hiccupDelay = delay + 0.2f;
+        StartCoroutine(plapsPlayer.PlayCustomWaitFor(hiccupSound, stuffedMoansPlayer.GetComponent<AudioSource>(), delay));
+        StartCoroutine(ChangeFaceDuringClip(stuffedMoansPlayer, 0.2f, delay));
+    }
+
     IEnumerator SexMinigame(bool startPregnancy)
     {
         minigameUI.SetActive(true);
@@ -1999,7 +2013,7 @@ public class MainLoop : MonoBehaviour
         {
             yield return new WaitForSeconds(1f + 0.04f * stomachContents);
             prey.IncrementSwallowingStage();
-            gulpPlayer.PlayRandom();
+            gulpPlayer.PlayRandomSelf();
             StartCoroutine(Bounce(0.3f));
         }
         yield return new WaitForSeconds(0.5f);
@@ -2222,15 +2236,8 @@ public class MainLoop : MonoBehaviour
         bool ateThisTurn;
         faces.SetCounterTo(BellyToFaceIndex(false));
 
-        int vol = (int)Mathf.Floor(stomachContents + intestineContents + wombContents + gasContents + chubVolume + 0.001f);
-        if (vol <= 22)
-        {
-            imageIndex = (int)Mathf.Min(characterSpritesBtm.Length / 3 - 1, vol);
-        }
-        else
-        {
-            imageIndex = (int)Mathf.Min(characterSpritesBtm.Length / 3 - 1, 22 + (vol - 22) / 2);
-        }
+        trueImageIndex = (int)Mathf.Floor(stomachContents + intestineContents + wombContents + gasContents + chubVolume + 0.001f);
+
         PrintStats();
         timeText.text = (ampmMode ? (ConvertToAMPM(currentTime)) : ((currentTime < 10 ? "0" : "") + currentTime + ":00")) + " | Day " + (fetusCount > 0 ? actualDays : "--");
         hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
@@ -2555,7 +2562,7 @@ public class MainLoop : MonoBehaviour
                             mouthSprite.enabled = true;
                             //overrideFace.enabled = true;
                             faces.SetCounterTo(0);//imageIndex > 3 ? 3 : 0);
-                            gulpPlayer.PlayRandom();
+                            gulpPlayer.PlayRandomSelf();
                             yield return new WaitForSeconds(0.6f * slowdownMultiplier);
                             StartCoroutine(Bounce(0.2f));
                             yield return new WaitForSeconds(0.2f);
@@ -2610,7 +2617,7 @@ public class MainLoop : MonoBehaviour
                             holdFaceDuration = 0f;
                             faces.SetCounterTo(BellyToFaceIndex(false));
                         }
-                        gulpPlayer.PlayRandom();
+                        gulpPlayer.PlayRandomSelf();
                         if (((achievements[1] && stomachContents + gasContents >= adjustedStomachCapacity - 0.0001f) || (berserkMode && stomachContents + gasContents < 23.6001f)) && (sodaMode ? sodaStock : foodStock) > 0)
                         {
                             bool initialButtonState = achievementButton.GetComponent<Collider2D>().enabled;
@@ -2631,7 +2638,7 @@ public class MainLoop : MonoBehaviour
                                     //mouthSprite.transform.position = mouthSpriteStartPos + new Vector3(0f, (sodaMode ? -0.1f : 0f), 0f);
                                     //overrideFace.enabled = true;
                                     faces.SetCounterTo(0);//imageIndex > 4 ? 3 : 0);
-                                    gulpPlayer.PlayRandom();
+                                    gulpPlayer.PlayRandomSelf();
                                     yield return new WaitForSeconds((berserkMode ? 0.4f : 0.6f) * slowdownMultiplier);
                                     StartCoroutine(Bounce(0.2f));
                                     yield return new WaitForSeconds(0.2f);
@@ -2674,7 +2681,7 @@ public class MainLoop : MonoBehaviour
                                     if (!sodaMode) plateIndex++;
                                     streamEarnings += (int)((3 + 2 * (stomachContents + intestineContents + wombContents + gasContents + coomContents + chubVolume)) * Mathf.Pow(1.013f, foodEaten));
                                 }
-                                gulpPlayer.PlayRandom();
+                                gulpPlayer.PlayRandomSelf();
                                 if (stomachContents + gasContents >= 24f) break;
                             }
                             achievementButton.GetComponent<Collider2D>().enabled = initialButtonState;
@@ -2764,14 +2771,19 @@ public class MainLoop : MonoBehaviour
                             gasContents = 0f;
                             //PrintStats();
                         }*/
-                        if (stomachContents + intestineContents > 2f && Random.Range(0, Mathf.Max(3, 10 - imageIndex)) == 0 && (isStreaming || alwaysUseEatingAnimation))
+                        //Debug.Log(hiccupDelay);
+                        
+                        if (stomachContents + intestineContents > 2f && Random.Range(0, Mathf.Max(3, 10 - imageIndex)) == 0)
                         {
-                            yield return new WaitForSeconds(holdFaceDuration);
-                            holdFaceDuration = 0.01f;
-                            mouthSprite.enabled = false;
-                            float delay = Random.Range(0f, 1f);
-                            StartCoroutine(plapsPlayer.PlayCustomWaitFor(hiccupSound, stuffedMoansPlayer.GetComponent<AudioSource>(), delay));
-                            StartCoroutine(ChangeFaceDuringClip(stuffedMoansPlayer, 0.2f, delay));
+                            if (hiccupDelay <= 0f)
+                            {
+                                hiccupDelay = 0.3f;
+                                StartCoroutine(DelayedHiccup());
+                            }
+                            else
+                            {
+                                hiccupDelay = 1f;
+                            }
                         }
                         UpdateMedicineText();
 
@@ -2997,7 +3009,7 @@ public class MainLoop : MonoBehaviour
                             }
                             if (multiplier < 0.25f) kickTimer = holdFaceDuration;
                         }
-                        if ((babiesKicking || preyInside > 0) && kickTimer > 0f && !doingSpecialMessage) kickTimer -= Time.deltaTime;
+                        if ((babiesKicking || preyInside > 0) && kickTimer > 0f && !doingSpecialMessage) kickTimer -= Time.deltaTime;                       
                         if (holdFaceDuration > 0f)
                         {
                             holdFaceDuration -= Time.deltaTime;
@@ -3406,7 +3418,7 @@ public class MainLoop : MonoBehaviour
                                             subMessage = "quadruplets? is she serious?";
                                             break;
                                         case 5:
-                                            subMessage = "five babies? are you sure???";
+                                            subMessage = "five babies? you mean quintuplets?? is this for real???";
                                             break;
                                         case 6:
                                             subMessage = "six? six babies?! did I hear that correctly";
@@ -3604,7 +3616,7 @@ public class MainLoop : MonoBehaviour
                             weedButton.SetActive(weedStock > 0);
                             weedStockCounter.SetCounterTo(weedStock);
                             weedStockCounter.SetAltColor(weedStock >= 5);
-                            bankedCalories = Mathf.Max(bankedCalories, 100000);
+                            bankedCalories = Mathf.Max(bankedCalories, 150000);
                             money = (int)Mathf.Max(money, 99999);
                             if (!isStreaming)
                             {
@@ -3999,6 +4011,7 @@ public class MainLoop : MonoBehaviour
                     if (multiplier < 0.25f) kickTimer = holdFaceDuration;
                 }
                 if ((babiesKicking || preyInside > 0) && kickTimer > 0f && !doingSpecialMessage) kickTimer -= Time.deltaTime;
+                if (hiccupDelay > 0f) hiccupDelay -= Time.deltaTime;
                 yield return null;
             }
             if (mouthSprite.enabled)
@@ -4583,6 +4596,7 @@ public class MainLoop : MonoBehaviour
     void PrintStats()
     {
         int startingIndex = imageIndex;
+        int startingTrueIndex = trueImageIndex;
         if (bankedCalories >= 100000)
         {
             breastIndex = 2;
@@ -4699,11 +4713,11 @@ public class MainLoop : MonoBehaviour
         {
             imageIndex = (int)Mathf.Min(characterSpritesBtm.Length / 3 - 1, 22 + (volumeInt - 22) / 2);
         }
-
-        if (imageIndex > startingIndex && imageIndex >= 8 && !stretchPlayer.GetComponent<AudioSource>().isPlaying)
+        trueImageIndex = volumeInt;
+        if (trueImageIndex > startingTrueIndex && imageIndex >= 8 && !stretchPlayer.GetComponent<AudioSource>().isPlaying)
         {
             stretchPlayer.volumeMultiplier = imageIndex / 50f;
-            stretchPlayer.PlayRandomSelf();
+            StartCoroutine(stretchPlayer.PlayRandomWaitFor(gulpPlayer.GetComponent<AudioSource>()));
         }
 
         Vector3 leftOffset = Vector3.zero;

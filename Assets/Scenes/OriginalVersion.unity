@@ -9704,11 +9704,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   audioClips:
-  - {fileID: 8300000, guid: 1c78029382ec9324aa8f99a7dc773dd6, type: 3}
-  - {fileID: 8300000, guid: 7110e4df70d79ce44969ed89e0a4a599, type: 3}
   - {fileID: 8300000, guid: 730cae3f91afdde4d8a1c5f870ce79a4, type: 3}
   - {fileID: 8300000, guid: 4b3973a5bb2a27b4d8f971ea7d6d5aac, type: 3}
   - {fileID: 8300000, guid: 645d6dd99840e7a46b0a2da5f160dccb, type: 3}
+  - {fileID: 8300000, guid: 7f959862779c80041ab27eef022ba1ea, type: 3}
+  - {fileID: 8300000, guid: 8f3ed635c1e1c884ca1cf2ece887df2b, type: 3}
   tempSFX: {fileID: 2145716033106166202, guid: 988e8adab773e614fbc97bb2df8ebf4a, type: 3}
   volumeMultiplier: 1
   constantPlaying: 0
@@ -31261,7 +31261,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 4
+  m_SortingOrder: 5
   m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0

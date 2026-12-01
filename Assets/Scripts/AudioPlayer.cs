@@ -161,6 +161,16 @@ public class AudioPlayer : MonoBehaviour
         source.Play();
     }
 
+    public IEnumerator PlayRandomWaitFor(AudioSource source)
+    {
+        while (source.isPlaying)
+        {
+            yield return null;
+        }
+        yield return null;
+        PlayRandom();
+    }
+
     public IEnumerator PlayCustomWaitFor(AudioClip clip, AudioSource source)
     {
         while (source.isPlaying)
