@@ -197,6 +197,8 @@ public class MainLoop : MonoBehaviour
     public bool nakedMode = false;
     bool maintainEmptyBellyMessage = false;
     bool canSwallowFinalPrey;
+    bool cheatMode = false;
+    bool berserkMode = false;
 
     float stomachCapacity = 1.0f;
 
@@ -867,16 +869,16 @@ public class MainLoop : MonoBehaviour
         recordButton.GetComponent<Collider2D>().enabled = false;
         float frameDelay = 0.03f;
         bool isTopHeavy = stomachContents + gasContents > intestineContents + wombContents + coomContents;
-        int trueImageIndex;
+        int trueIndex;
         if (imageIndex <= 22)
         {
-            trueImageIndex = imageIndex;
+            trueIndex = imageIndex;
         }
         else
         {
-            trueImageIndex = (int)(22 + (stomachContents + intestineContents + gasContents + wombContents + coomContents + chubVolume + 0.001f - 22) / 2);
+            trueIndex = (int)(22 + (stomachContents + intestineContents + gasContents + wombContents + coomContents + chubVolume + 0.001f - 22) / 2);
         }//(int)(stomachContents + gasContents + intestineContents + wombContents + coomContents);
-        frameDelay *= 1 + (trueImageIndex / 50f);
+        frameDelay *= 1 + (trueIndex / 50f);
         int amountToDecrement = (int)Mathf.Clamp((int)(stomachContents + gasContents) - imageIndex, -2, 0) + 2;
         if (stomachContents + gasContents > 16f && amountToDecrement == 0) amountToDecrement = 1;
         faces.SetCounterTo(10);
@@ -889,19 +891,19 @@ public class MainLoop : MonoBehaviour
             yield return new WaitForSeconds(frameDelay);
         }
         Vector3 startPosForSuck = xRayWomb.localPosition;
-        SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1));
-        wombTattoo.SetCounterTo((int)(Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1)) + (nakedMode ? 56 : (backgroundIndex == 0 ? 0 : 112)));
+        SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 1));
+        wombTattoo.SetCounterTo((int)(Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 1)) + (nakedMode ? 56 : (backgroundIndex == 0 ? 0 : 112)));
         stomachSprites.transform.localScale = new Vector3(1 - 0.025f * amountToDecrement, 1f, 1f);
         stomachSprites.transform.localPosition = new Vector3(startingXpos + 0.0015f * (stomachContents + gasContents - amountToDecrement), startingYpos + 0.0035f * (stomachContents + gasContents - amountToDecrement), 0f);
-        nopan.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1));
+        nopan.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 1));
         xRayWomb.localPosition = startPosForSuck + new Vector3(0.05f * (int)(Mathf.Max(4f, wombContents) + coomContents) / 19, 0.1f * (int)(Mathf.Max(4f, wombContents) + coomContents) / 19, 0f) + new Vector3(0.04f, 0f, 0f);
         coomWomb.localPosition = xRayWomb.localPosition;
         yield return new WaitForSeconds(frameDelay);
-        SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 2));
-        wombTattoo.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 2) + (nakedMode ? 56 : (backgroundIndex == 0 ? 0 : 112)));
+        SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 2));
+        wombTattoo.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 2) + (nakedMode ? 56 : (backgroundIndex == 0 ? 0 : 112)));
         stomachSprites.transform.localScale = new Vector3(1 - 0.05f * amountToDecrement, 1f, 1f);
         stomachSprites.transform.localPosition = new Vector3(startingXpos + 0.003f * (stomachContents + gasContents - amountToDecrement), startingYpos + 0.007f * (stomachContents + gasContents - amountToDecrement), 0f);
-        nopan.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 2));
+        nopan.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 2));
         xRayWomb.localPosition = startPosForSuck + new Vector3(0.1f * (int)(Mathf.Max(4f, wombContents) + coomContents) / 19, 0.1f * (int)(Mathf.Max(4f, wombContents) + coomContents) / 19, 0f) + new Vector3(0.08f, 0f, 0f);
         coomWomb.localPosition = xRayWomb.localPosition;
         yield return new WaitForSeconds(frameDelay);
@@ -915,11 +917,11 @@ public class MainLoop : MonoBehaviour
             if (stomachContents + intestineContents > 10f) { gurglePlayer.PlayRandom(); } else { gurglePlayer.PlayCustom(gurgleSound); }
         }
         if ((int)(stomachContents + intestineContents) >= 5 && gasContents == 0f) stuffedMoansPlayer.PlayRandom();
-        SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1));
+        SetBellySprites(true, (int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 1));
         stomachSprites.transform.localScale = new Vector3(1 - 0.025f * amountToDecrement, 1f, 1f);
         stomachSprites.transform.localPosition = new Vector3(startingXpos + 0.0015f * (stomachContents + gasContents - amountToDecrement), startingYpos + 0.0035f * (stomachContents + gasContents - amountToDecrement), 0f);
-        wombTattoo.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1) + (nakedMode ? 56 : (backgroundIndex == 0 ? 0 : 112)));
-        nopan.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueImageIndex - 1));
+        wombTattoo.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 1) + (nakedMode ? 56 : (backgroundIndex == 0 ? 0 : 112)));
+        nopan.SetCounterTo((int)Mathf.Min(characterSpritesTop.Length/3 - 1, trueIndex - 1));
         xRayWomb.localPosition = startPosForSuck + new Vector3(0.05f * (int)(Mathf.Max(4f, wombContents) + coomContents) / 19, 0.1f * (int)(Mathf.Max(4f, wombContents) + coomContents) / 19, 0f) + new Vector3(0.04f, 0f, 0f);
         coomWomb.localPosition = xRayWomb.localPosition;
         yield return new WaitForSeconds(frameDelay);
@@ -1427,40 +1429,66 @@ public class MainLoop : MonoBehaviour
             if (achievements[i]) numberOfAchievements++;
         }
         maxFertilityBonus = numberOfAchievements / 3;
-        medicineButtons[0].SetActive(isNauseous);
-        medicineButtons[1].SetActive(((stomachContents > 0f && intestineContents < (intestineCapacity * intestineMultiplier)) || preyInside > 0) && enzymeStock > 0);
-        medicineButtons[2].SetActive(intestineContents > 0f && !tookLaxative && !isStreaming);
-        medicineButtons[3].SetActive(fetusCount > 0 ? (Mathf.Round(wombContents * 10000) / 10000 < Mathf.Round(pregnancyDays * (0.15f + 0.05f * fetusCount) * 10000) / 10000) : (achievements[10] ? (fertilityBonus < maxFertilityBonus) : false));
-        medicineButtons[4].SetActive(hungerTimer < 10);
-        medicineButtons[5].SetActive(!tookCaffeine);
-        medicineButtons[6].SetActive(!usedViagra);
-        medicineButtons[7].SetActive(activeSodaContents > 0f);// && stomachContents + gasContents < 24f);
-
-        medicinePrices[3] = ((achievements[10] && fetusCount == 0) ? (2000 + 2000 * Mathf.Min(fertilityBonus, 4)) : 1000);
-
         string updatedText = "";
-        updatedText += "Antiemetic: cures nausea\n\n";
-        updatedText += "Enzyme: digest some food in stomach (" + enzymeStock + ")\n\n";
-        updatedText += "Laxative: " + (tookLaxative ? "already taken today\n\n" : (isStreaming ? "can't take while streaming\n\n" : "digest all food in intestines\n\n"));
-        updatedText += ((achievements[10] && fetusCount == 0) ? ("Ovulatex: raises multiples chance (" + fertilityBonus + "/" + maxFertilityBonus + ")\n\n") : "Folate: restore 1 day of missed growth\n\n");
-        updatedText += "Ghrelin: +1 hr of natural hunger\n\n";
-        updatedText += "Caffeine: sleep at " + (ampmMode ? "3 AM" : "03:00") + "\n\n";
-        updatedText += "Sildenafil: " + (usedViagra ? "already used today\n\n" : "refill semen, 5x regen until " + (ampmMode ? "8 AM" : "08:00") + "\n\n");
-        updatedText += "Mentos: reacts on contact with soda";
+        if (cheatMode)
+        {
+            medicineButtons[0].SetActive(trainingModifier + intestineMultiplier < 11f || bankedCalories < 100000);
+            medicineButtons[1].SetActive(true);
+            medicineButtons[2].SetActive(money < 88888888);
+            medicineButtons[3].SetActive(true);
+            medicineButtons[4].SetActive(preyInside + preyOutside < preyHealth.Length);
+            medicineButtons[5].SetActive(true);
+            medicineButtons[6].SetActive(numberOfAchievements < achievements.Length);
+            medicineButtons[7].SetActive(fetusCount > 0 && pregnancyDays < 40 + overdueDays);// && stomachContents + gasContents < 24f);
 
+            medicinePrices[3] = ((achievements[10] && fetusCount == 0) ? (2000 + 2000 * Mathf.Min(fertilityBonus, 4)) : 1000);
+
+
+            updatedText += "Max capacity + breast size\n\n";
+            updatedText += "Max resources\n\n";
+            updatedText += "Max money\n\n";
+            updatedText += ((chubVolume < 6f) ? ("Add belly fat\n\n") : "Remove all belly fat\n\n");
+            updatedText += "Spawn more prey\n\n";
+            updatedText += (berserkMode ? "Disable" : "Enable") + " berserk mode\n\n";
+            updatedText += "Unlock all achievements\n\n";
+            updatedText += "Skip 1 pregnancy day";
+        }
+        else
+        {
+            medicineButtons[0].SetActive(isNauseous);
+            medicineButtons[1].SetActive(((stomachContents > 0f && intestineContents < (intestineCapacity * intestineMultiplier)) || preyInside > 0) && enzymeStock > 0);
+            medicineButtons[2].SetActive(intestineContents > 0f && !tookLaxative && !isStreaming);
+            medicineButtons[3].SetActive(fetusCount > 0 ? (Mathf.Round(wombContents * 10000) / 10000 < Mathf.Round(pregnancyDays * (0.15f + 0.05f * fetusCount) * 10000) / 10000) : (achievements[10] ? (fertilityBonus < maxFertilityBonus) : false));
+            medicineButtons[4].SetActive(hungerTimer < 10);
+            medicineButtons[5].SetActive(!tookCaffeine);
+            medicineButtons[6].SetActive(!usedViagra);
+            medicineButtons[7].SetActive(activeSodaContents > 0f);// && stomachContents + gasContents < 24f);
+
+            medicinePrices[3] = ((achievements[10] && fetusCount == 0) ? (2000 + 2000 * Mathf.Min(fertilityBonus, 4)) : 1000);
+
+            
+            updatedText += "Antiemetic: cures nausea\n\n";
+            updatedText += "Enzyme: digest some food in stomach (" + enzymeStock + ")\n\n";
+            updatedText += "Laxative: " + (tookLaxative ? "already taken today\n\n" : (isStreaming ? "can't take while streaming\n\n" : "digest all food in intestines\n\n"));
+            updatedText += ((achievements[10] && fetusCount == 0) ? ("Ovulatex: raises multiples chance (" + fertilityBonus + "/" + maxFertilityBonus + ")\n\n") : "Folate: restore 1 day of missed growth\n\n");
+            updatedText += "Ghrelin: +1 hr of natural hunger\n\n";
+            updatedText += "Caffeine: sleep at " + (ampmMode ? "3 AM" : "03:00") + "\n\n";
+            updatedText += "Sildenafil: " + (usedViagra ? "already used today\n\n" : "refill semen, 5x regen until " + (ampmMode ? "8 AM" : "08:00") + "\n\n");
+            updatedText += "Mentos: reacts on contact with soda";
+        }
         medicineText.text = updatedText;
         updatedText = "";
 
         for (int i = 0; i < medicinePrices.Length; i++)
         {
-            updatedText += "$" + medicinePrices[i] + "\n\n";
+            updatedText += "$" + (cheatMode ? 0 : medicinePrices[i]) + "\n\n";
         }
         medicinePricesText.text = updatedText;
 
         for (int i = 0; i < medicinePrices.Length; i++)
         {
-            medicineButtons[i].GetComponent<Collider2D>().enabled = money >= medicinePrices[i];
-            medicineButtons[i].GetComponent<SpriteRenderer>().color = money >= medicinePrices[i] ? new Color(0f, 1f, 0.07058835f) : new Color(0.5f, 0.5f, 0.5f);
+            medicineButtons[i].GetComponent<Collider2D>().enabled = (cheatMode ? true : (money >= medicinePrices[i]));
+            medicineButtons[i].GetComponent<SpriteRenderer>().color = (money >= medicinePrices[i] || cheatMode) ? new Color(0f, 1f, 0.07058835f) : new Color(0.5f, 0.5f, 0.5f);
         }
         //string newMedicineText = "";
         moneyText.text = "$" + money;
@@ -2065,13 +2093,19 @@ public class MainLoop : MonoBehaviour
 
     void DamageAllPrey()
     {
+        int startingCount = preyInside;
         for (int i = 0; i < preyHealth.Length; i++)
         {
             if (preyHealth[i] > 0)
             {
-                preyHealth[i]--;
-                dailyCalories += 100;
-                if (preyHealth[i] == 0) preyInside--;
+                int damage = Random.Range(0, 2) + i + preyHealth.Length - startingCount;
+                dailyCalories += 100 * Mathf.Min(damage, preyHealth[i]);
+                preyHealth[i] -= damage;
+                if (preyHealth[i] <= 0)
+                { 
+                    preyHealth[i] = 0;
+                    preyInside--;
+                }
             }
         }
         UpdatePreyHealthbars();
@@ -2236,7 +2270,7 @@ public class MainLoop : MonoBehaviour
         bool ateThisTurn;
         faces.SetCounterTo(BellyToFaceIndex(false));
 
-        trueImageIndex = (int)Mathf.Floor(stomachContents + intestineContents + wombContents + gasContents + chubVolume + 0.001f);
+        trueImageIndex = (int)Mathf.Floor(stomachContents + intestineContents + wombContents + gasContents + chubVolume + coomContents + 0.001f);
 
         PrintStats();
         timeText.text = (ampmMode ? (ConvertToAMPM(currentTime)) : ((currentTime < 10 ? "0" : "") + currentTime + ":00")) + " | Day " + (fetusCount > 0 ? actualDays : "--");
@@ -2410,7 +2444,7 @@ public class MainLoop : MonoBehaviour
             displayedEarnings = 0;
             int foodEaten = 0;
             int sodaDrunkOnStream = 0;
-            bool berserkMode = false;
+            berserkMode = false;
             int plateIndex = 0;
             int maxSize = imageIndex;
             //lastJiggledSize = (imageIndex >= 6 ? (imageIndex - 1) : 5);
@@ -3459,6 +3493,7 @@ public class MainLoop : MonoBehaviour
                             StartCoroutine(Bounce(0.3f));
                             if (Mathf.Floor(Mathf.Round((stomachContents + intestineContents + gasContents) * 1000) / 1000) >= 5)
                             {
+                                faces.SetCounterTo(BellyToFaceIndex(true));
                                 stuffedMoansPlayer.PlayRandom();
                                 if (stomachContents + intestineContents > 1.5f && Random.Range(0, Mathf.Max(0, 8 - imageIndex)) == 0)
                                 {
@@ -3481,7 +3516,7 @@ public class MainLoop : MonoBehaviour
                                 {
                                     topHeavyAtStart = stomachContents + gasContents > intestineContents + wombContents + coomContents;
                                     preyVolume = GetPreyVolume();
-                                    if (stomachContents <= preyVolume) DamageAllPrey();
+                                    //if (stomachContents <= preyVolume) DamageAllPrey();
                                     if (stomachContents >= flowRate + preyVolume && (intestineContents + flowRate) <= intestineCapacity * intestineMultiplier)
                                     {
                                         stomachContents -= flowRate;
@@ -3510,10 +3545,11 @@ public class MainLoop : MonoBehaviour
                                     }
                                     else
                                     {
-                                        DamageAllPrey();
+                                        //DamageAllPrey();
                                         subMessage2 = "\n\nAs you move your body, you feel the prey in your stomach weakening slightly.";
 
                                     }
+                                    DamageAllPrey();
                                     if (intestineContents >= intestineCapacity * intestineMultiplier) reachedMaxIntestine = true;                                
 
                                     if (activeSodaContents < 0) activeSodaContents = 0f;
@@ -3606,11 +3642,15 @@ public class MainLoop : MonoBehaviour
                 if (clickedButtonName == "pill_button")
                 {
                     float mouseHeldDuration = 0f;
+                    if (!cheatMode) UpdateMedicineText();
                     while (Input.GetMouseButton(0))
                     {
                         if (mouseHeldDuration < 3f && mouseHeldDuration + Time.deltaTime >= 3f)
                         {
-                            intestineMultiplier = 8f;
+                            cheatMode = true;
+                            pillButton.ForceState(true);
+                            UpdateMedicineText();
+                            /*intestineMultiplier = 8f;
                             trainingModifier = 3f;
                             weedStock = Mathf.Min(5, 8 - munchiesConsumed);
                             weedButton.SetActive(weedStock > 0);
@@ -3632,9 +3672,9 @@ public class MainLoop : MonoBehaviour
                             }
                             achievementText.text = "";
                             PrintStats();
-                            UpdateMedicineText();
+                            UpdateMedicineText();*/
                         }
-                        if (mouseHeldDuration < 10f && mouseHeldDuration + Time.deltaTime >= 10f)
+                        /*if (mouseHeldDuration < 10f && mouseHeldDuration + Time.deltaTime >= 10f)
                         {
                             berserkMode = true;
                             hungerText.text = "Hunger multiplier: ???";
@@ -3655,10 +3695,11 @@ public class MainLoop : MonoBehaviour
                             sodaStock = 20;
                             foodButton.GetComponent<Collider2D>().enabled = foodStock < 60 && foodMinigameAvailable && !isStreaming;
                             foodButton.GetComponent<SpriteRenderer>().color = ((foodStock < 60 && foodMinigameAvailable && !isStreaming) ? Color.white : new Color(1f, 1f, 1f, 0.2f));
-                        }
+                        }*/
                         mouseHeldDuration += Time.deltaTime;
                         yield return null;
                     }
+                    if (mouseHeldDuration < 3f) cheatMode = false;
                     achievementText.text = "";
                     UpdateMedicineText();
                 }
@@ -3794,140 +3835,232 @@ public class MainLoop : MonoBehaviour
 
                 if (clickedButtonName == "antiemetic")// && intestineMultiplier < 2f)
                 {
-                    foodDescription = "Your nausea wears off, and you suddenly feel much hungrier than normal.";
-                    isNauseous = false;
-                    sawNauseaMessage = false;
-                    munchiesConsumed += 2;
-                    hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
-                    if (!achievements[0] && hungerModifier >= 4f) UpdateAchievements(0);
-                    hungerText.text = "Hunger multiplier: " + (berserkMode ? "???" : (hungerModifier + "x"));
-                    hungerText.color = (berserkMode ? Color.yellow : Color.white);
-                    UpdateOverlayText();
-                    //intestineMultiplier += 0.1f;
-                    //intestineMultiplier = Mathf.Round(intestineMultiplier * 10) / 10;
-                    money -= medicinePrices[0];
-                    PrintStats();
-                    UpdateMedicineText();
+                    if (cheatMode)
+                    {
+                        intestineMultiplier = 8f;
+                        trainingModifier = 3f;
+                        bankedCalories = Mathf.Max(bankedCalories, 150000);
+                        PrintStats();
+                        UpdateMedicineText();
+                        if (!achievements[7]) UpdateAchievements(7);
+                        if (!achievements[12]) UpdateAchievements(12);
+                        if (!achievements[14]) UpdateAchievements(14);
+                        achievementText.text = "";
+                    }
+                    else
+                    {
+                        foodDescription = "Your nausea wears off, and you suddenly feel much hungrier than normal.";
+                        isNauseous = false;
+                        sawNauseaMessage = false;
+                        munchiesConsumed += 2;
+                        hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
+                        if (!achievements[0] && hungerModifier >= 4f) UpdateAchievements(0);
+                        hungerText.text = "Hunger multiplier: " + (berserkMode ? "???" : (hungerModifier + "x"));
+                        hungerText.color = (berserkMode ? Color.yellow : Color.white);
+                        UpdateOverlayText();
+                        //intestineMultiplier += 0.1f;
+                        //intestineMultiplier = Mathf.Round(intestineMultiplier * 10) / 10;
+                        money -= medicinePrices[0];
+                        PrintStats();
+                        UpdateMedicineText();
+                    }
                 }
 
                 if (clickedButtonName == "cervical_plug")// && !usedPlug)
                 {
-                    usedViagra = true;
-                    coomStorage += 1f;
-                    if (coomStorage > 3f) coomStorage = 3f;
-                    if (coomStorage >= 2f && !isAsleep && fetusCount == 0)
+                    if (cheatMode)
                     {
-                        sexButton.GetComponent<AnimateSprite>().EnableAnimations(true);
+                        for (int i = 0; i < achievements.Length; i++)
+                        {
+                            if (!achievements[i]) UpdateAchievements(i);
+                        }
+                        achievementText.text = "";
                     }
                     else
                     {
-                        sexButton.GetComponent<AnimateSprite>().EnableAnimations(false);
-                        sexButton.GetComponent<AnimateSprite>().SetAllColors((coomStorage >= 1f && !isAsleep) ? Color.white : new Color(1f, 1f, 1f, 0.2f));
+                        usedViagra = true;
+                        coomStorage += 1f;
+                        if (coomStorage > 3f) coomStorage = 3f;
+                        if (coomStorage >= 2f && !isAsleep && fetusCount == 0)
+                        {
+                            sexButton.GetComponent<AnimateSprite>().EnableAnimations(true);
+                        }
+                        else
+                        {
+                            sexButton.GetComponent<AnimateSprite>().EnableAnimations(false);
+                            sexButton.GetComponent<AnimateSprite>().SetAllColors((coomStorage >= 1f && !isAsleep) ? Color.white : new Color(1f, 1f, 1f, 0.2f));
+                        }
+                        money -= medicinePrices[6];
+                        PrintStats();
+                        UpdateMedicineText();
                     }
-                    money -= medicinePrices[6];
-                    PrintStats();
-                    UpdateMedicineText();
                 }
 
                 if (clickedButtonName == "mentos")// && fetusCount < maxFetusCount)
                 {
-                    pillButton.ForceState(false);
-                    money -= medicinePrices[7];
-                    PrintStats();
-                    UpdateMedicineText();
-                    yield return StartCoroutine(SodaBloat());
+                    if (cheatMode)
+                    {
+                        wombContents += 0.15f + (0.05f * fetusCount);
+                        pregnancyDays++;
+                        actualDays++;
+                        timeText.text = (ampmMode ? (ConvertToAMPM(currentTime)) : ((currentTime < 10 ? "0" : "") + currentTime + ":00")) + " | Day " + (fetusCount > 0 ? actualDays : "--");
+                        UpdateOverlayText();
+                        PrintStats();
+                        UpdateMedicineText();
+                    }
+                    else
+                    {
+                        pillButton.ForceState(false);
+                        money -= medicinePrices[7];
+                        PrintStats();
+                        UpdateMedicineText();
+                        yield return StartCoroutine(SodaBloat());
+                    }
                 }
 
                 if (clickedButtonName == "enzyme")// && stomachContents > 0f && intestineContents < (intestineCapacity * intestineMultiplier))
                 {
-                    enzymeStock--;
-                    topHeavyAtStart = stomachContents + gasContents > intestineContents + wombContents + coomContents;
-                    /*if (stomachContents >= stomachCapacity * trainingModifier)
+                    if (cheatMode)
                     {
-                        hungerTimer = 0;
-                        hungerModifier = 1f + (hungerTimer * 0.2f) + (0.2f * munchiesConsumed);
-                        hungerText.text = "Hunger multiplier: " + hungerModifier + "x";
-                    }*/
-                    preyVolume = GetPreyVolume();
-                    if (stomachContents <= preyVolume)
-                    {
-                        DamageAllPrey();
-                        //PrintStats();
-                        //yield return new WaitForSeconds(0.2f);
-                    }
-                    if (stomachContents >= flowRate + preyVolume && (intestineContents + flowRate) <= intestineCapacity * intestineMultiplier)
-                    {
-                        stomachContents -= flowRate;
-                        intestineContents += flowRate;
-                        intestineLiquidContents += Mathf.Min(liquidContents, flowRate);
-                        activeSodaContents -= Mathf.Min(liquidContents, flowRate);
-                        liquidContents -= Mathf.Min(liquidContents, flowRate);
-                    }
-                    else if (stomachContents >= intestineCapacity * intestineMultiplier - intestineContents && intestineContents < (intestineCapacity * intestineMultiplier) && (intestineContents + flowRate) > intestineCapacity * intestineMultiplier && ((intestineCapacity * intestineMultiplier) - intestineContents) < stomachContents - preyVolume)
-                    {               
-                        intestineLiquidContents += Mathf.Min(liquidContents, (intestineCapacity * intestineMultiplier) - intestineContents);
-                        activeSodaContents -= Mathf.Min(liquidContents, (intestineCapacity * intestineMultiplier) - intestineContents);
-                        liquidContents -= Mathf.Min(liquidContents, (intestineCapacity * intestineMultiplier) - intestineContents);
-                        stomachContents -= (intestineCapacity * intestineMultiplier) - intestineContents;
-                        intestineContents = intestineCapacity * intestineMultiplier;
-                        flowEnabled = false;
-                    }
-                    else if (stomachContents < flowRate + preyVolume)
-                    {                      
-                        intestineLiquidContents += Mathf.Min(liquidContents, stomachContents - preyVolume);
-                        activeSodaContents -= Mathf.Min(liquidContents, stomachContents - preyVolume);
-                        liquidContents -= Mathf.Min(liquidContents, stomachContents - preyVolume);
-                        intestineContents += stomachContents - preyVolume;
-                        stomachContents = preyVolume;
-                        if (preyVolume > 0f) flowEnabled = false;
+                        weedStock = (currentTime < 16 && achievements[0] ? 7 : 8) - munchiesConsumed;//Mathf.Min(5, 8 - munchiesConsumed);
+                        weedButton.SetActive(weedStock > 0);
+                        weedStockCounter.SetCounterTo(weedStock);
+                        weedStockCounter.SetAltColor(weedStock >= 5);
+
+                        foodStock = 60;//Mathf.Max(foodStock, 60 - (int)((intestineContents + stomachContents - 4 * (preyInside) + 0.001f) / 0.4f));
+                        sodaStock = 20;
+                        foodButton.GetComponent<Collider2D>().enabled = false;
+                        foodButton.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.2f);
+
+                        coomStorage = 3f;
+                        if (!isAsleep && fetusCount == 0)
+                        {
+                            sexButton.GetComponent<AnimateSprite>().EnableAnimations(true);
+                        }
+                        else
+                        {
+                            sexButton.GetComponent<AnimateSprite>().EnableAnimations(false);
+                            sexButton.GetComponent<AnimateSprite>().SetAllColors((coomStorage >= 1f && !isAsleep) ? Color.white : new Color(1f, 1f, 1f, 0.2f));
+                        }
+
+                        PrintStats();
+                        UpdateMedicineText();
                     }
                     else
                     {
+                        enzymeStock--;
+                        topHeavyAtStart = stomachContents + gasContents > intestineContents + wombContents + coomContents;
+                        /*if (stomachContents >= stomachCapacity * trainingModifier)
+                        {
+                            hungerTimer = 0;
+                            hungerModifier = 1f + (hungerTimer * 0.2f) + (0.2f * munchiesConsumed);
+                            hungerText.text = "Hunger multiplier: " + hungerModifier + "x";
+                        }*/
+                        preyVolume = GetPreyVolume();
+                        /*if (stomachContents <= preyVolume)
+                        {
+                            DamageAllPrey();
+                            //PrintStats();
+                            //yield return new WaitForSeconds(0.2f);
+                        }*/
+                        if (stomachContents >= flowRate + preyVolume && (intestineContents + flowRate) <= intestineCapacity * intestineMultiplier)
+                        {
+                            stomachContents -= flowRate;
+                            intestineContents += flowRate;
+                            intestineLiquidContents += Mathf.Min(liquidContents, flowRate);
+                            activeSodaContents -= Mathf.Min(liquidContents, flowRate);
+                            liquidContents -= Mathf.Min(liquidContents, flowRate);
+                        }
+                        else if (stomachContents >= intestineCapacity * intestineMultiplier - intestineContents && intestineContents < (intestineCapacity * intestineMultiplier) && (intestineContents + flowRate) > intestineCapacity * intestineMultiplier && ((intestineCapacity * intestineMultiplier) - intestineContents) < stomachContents - preyVolume)
+                        {
+                            intestineLiquidContents += Mathf.Min(liquidContents, (intestineCapacity * intestineMultiplier) - intestineContents);
+                            activeSodaContents -= Mathf.Min(liquidContents, (intestineCapacity * intestineMultiplier) - intestineContents);
+                            liquidContents -= Mathf.Min(liquidContents, (intestineCapacity * intestineMultiplier) - intestineContents);
+                            stomachContents -= (intestineCapacity * intestineMultiplier) - intestineContents;
+                            intestineContents = intestineCapacity * intestineMultiplier;
+                            flowEnabled = false;
+                        }
+                        else if (stomachContents < flowRate + preyVolume)
+                        {
+                            intestineLiquidContents += Mathf.Min(liquidContents, stomachContents - preyVolume);
+                            activeSodaContents -= Mathf.Min(liquidContents, stomachContents - preyVolume);
+                            liquidContents -= Mathf.Min(liquidContents, stomachContents - preyVolume);
+                            intestineContents += stomachContents - preyVolume;
+                            stomachContents = preyVolume;
+                            if (preyVolume > 0f) flowEnabled = false;
+                        }
+                        else
+                        {
+                            //DamageAllPrey();
+                            Debug.Log("all prey damaged by enzyme");
+                        }
+                        if (intestineContents >= intestineCapacity * intestineMultiplier) reachedMaxIntestine = true;
+
+                        if (activeSodaContents < 0) activeSodaContents = 0f;
+                        //liquidContents -= flowRate;
+                        if (liquidContents < 0f) liquidContents = 0f;
+
                         DamageAllPrey();
-                        Debug.Log("all prey damaged by enzyme");
+                        money -= medicinePrices[1];
+                        PrintStats();
+                        if (stomachContents + gasContents <= (intestineContents + wombContents + coomContents) && topHeavyAtStart && imageIndex > 4)
+                        {
+                            gurglePlayer.PlayCustom(gurgleSound);
+                            topHeavyAtStart = false;
+                        }
+                        UpdateMedicineText();
+                        UpdatePreyHealthbars();
                     }
-                    if (intestineContents >= intestineCapacity * intestineMultiplier) reachedMaxIntestine = true;
-
-                    if (activeSodaContents < 0) activeSodaContents = 0f;
-                    //liquidContents -= flowRate;
-                    if (liquidContents < 0f) liquidContents = 0f;
-
-                    DamageAllPrey();
-                    money -= medicinePrices[1];
-                    PrintStats();
-                    if (stomachContents + gasContents <= (intestineContents + wombContents + coomContents) && topHeavyAtStart && imageIndex > 4)
-                    {
-                        gurglePlayer.PlayCustom(gurgleSound);
-                        topHeavyAtStart = false;
-                    }
-                    UpdateMedicineText();
-                    UpdatePreyHealthbars();
                 }
 
-                if (clickedButtonName == "laxative" || (Input.GetKeyDown(KeyCode.Delete) && !isStreaming))
+                if (clickedButtonName == "laxative" || Input.GetKeyDown(KeyCode.Delete))
                 {
-                    dailyCalories += Mathf.Round(intestineContents * 1000);
-                    if (intestineContents >= intestineCapacity * intestineMultiplier && intestineMultiplier < 8f)
+                    if (cheatMode && !Input.GetKeyDown(KeyCode.Delete))
                     {
-                        intestineMultiplier += 0.4f;
-                        if (intestineMultiplier > 8f) intestineMultiplier = 8f;
-                        //if (intestineMultiplier < 8f && stomachContents > stomachCapacity * trainingModifier) intestineMultiplier += 0.1f;
-                        intestineMultiplier = Mathf.Round(intestineMultiplier * 10) / 10;
+                        money = 88888888;
+                        if (money > 88888888) money = 88888888;
+                        moneyText.text = "$" + money;
+                        UpdateMedicineText();
                     }
-                    if (!achievements[2] && (int)dailyCalories >= 10000) UpdateAchievements(2);
-                    if (!achievements[12] && intestineMultiplier >= 8f) UpdateAchievements(12);
-                    intestineContents = 0f;
-                    intestineLiquidContents = 0f;
-                    disposalTimer = 0;
-                    money -= medicinePrices[2];
-                    tookLaxative = true;
-                    PrintStats();
-                    UpdateMedicineText();
+                    else if (!isStreaming)
+                    {
+                        dailyCalories += Mathf.Round(intestineContents * 1000);
+                        if (intestineContents >= intestineCapacity * intestineMultiplier && intestineMultiplier < 8f)
+                        {
+                            intestineMultiplier += 0.4f;
+                            if (intestineMultiplier > 8f) intestineMultiplier = 8f;
+                            //if (intestineMultiplier < 8f && stomachContents > stomachCapacity * trainingModifier) intestineMultiplier += 0.1f;
+                            intestineMultiplier = Mathf.Round(intestineMultiplier * 10) / 10;
+                        }
+                        if (!achievements[2] && (int)dailyCalories >= 10000) UpdateAchievements(2);
+                        if (!achievements[12] && intestineMultiplier >= 8f) UpdateAchievements(12);
+                        intestineContents = 0f;
+                        intestineLiquidContents = 0f;
+                        disposalTimer = 0;
+                        money -= medicinePrices[2];
+                        tookLaxative = true;
+                        PrintStats();
+                        UpdateMedicineText();
+                    }
                 }
 
                 if (clickedButtonName == "folate")// && wombContents < (pregnancyDays * (0.15f + 0.05f * fetusCount))) //(fetusCount + 3f) * 0.05f * pregnancyDays)
                 {
-                    if (pregnancyDays > 0 && wombContents < (pregnancyDays * (0.15f + 0.05f * fetusCount)))
+                    if (cheatMode)
+                    {
+                        if (chubVolume < 6f)
+                        {
+                            chubVolume += 1f;
+                            if (chubVolume >= 6f) chubVolume = 6f;
+                        }
+                        else
+                        {
+                            chubVolume = 0f;
+                        }
+                        PrintStats();
+                        UpdateMedicineText();
+                    }
+                    else if (pregnancyDays > 0 && wombContents < (pregnancyDays * (0.15f + 0.05f * fetusCount)))
                     {
                         wombContents += fetusCount * 0.05f;
                         //wombContents += (fetusCount + 3f) * 0.04f;
@@ -3937,14 +4070,6 @@ public class MainLoop : MonoBehaviour
                         PrintStats();
                         UpdateMedicineText();
                     }
-                    /*else if (fetusCount > 0)
-                    {
-                        fetusCount++;
-                        fertilityBonus++;
-                        money -= medicinePrices[7];
-                        PrintStats();
-                        UpdateMedicineText();
-                    }*/
                     else if (fertilityBonus < maxFertilityBonus)
                     {
                         fertilityBonus++;
@@ -3955,37 +4080,71 @@ public class MainLoop : MonoBehaviour
                     }
                 }
 
-                if (clickedButtonName == "ghrelin" && hungerTimer < 10)
+                if (clickedButtonName == "ghrelin")
                 {
-                    hungerTimer++;
-                    PrintStats();                    
-                    if (hungerTimer > 3 && !gurglePlayer.GetComponent<AudioSource>().isPlaying)
+                    if (cheatMode)
                     {
-                        gurglePlayer.PlayCustom(hungrySound, Mathf.Min(hungerTimer, 10) / 20f);
-                        holdFaceDuration = hungrySound.length;
+                        recordButton.GetComponent<Collider2D>().enabled = false;
+                        while (preyInside + preyOutside < 5)
+                        {
+                            preyOutside++;
+                            preySpawner.SpawnPrey();
+                            yield return new WaitForSeconds(0.25f);
+                        }
+                        recordButton.GetComponent<Collider2D>().enabled = !isStreaming && !isAsleep && daysUntilNextStream <= 0;
+                        UpdatePreyHealthbars();
+                        UpdateMedicineText();
                     }
-                    if (hungerTimer > 5)
+                    else if (hungerTimer < 10)
                     {
-                        faces.SetCounterTo(5);
-                        //overrideFace.enabled = true;
-                    }
+                        hungerTimer++;
+                        PrintStats();
+                        if (hungerTimer > 3 && !gurglePlayer.GetComponent<AudioSource>().isPlaying)
+                        {
+                            gurglePlayer.PlayCustom(hungrySound, Mathf.Min(hungerTimer, 10) / 20f);
+                            holdFaceDuration = hungrySound.length;
+                        }
+                        if (hungerTimer > 5)
+                        {
+                            faces.SetCounterTo(5);
+                            //overrideFace.enabled = true;
+                        }
 
-                    hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
-                    UpdateDigestionSounds();
-                    if (!achievements[0] && hungerModifier >= 4f) UpdateAchievements(0);
-                    hungerText.text = "Hunger multiplier: " + (berserkMode ? "???" : (hungerModifier + "x"));
-                    hungerText.color = (berserkMode ? Color.yellow : Color.white);
-                    UpdateOverlayText();
-                    money -= medicinePrices[4];
-                    UpdateMedicineText();
+                        hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
+                        UpdateDigestionSounds();
+                        UpdatePreyHealthbars();
+                        if (!achievements[0] && hungerModifier >= 4f) UpdateAchievements(0);
+                        hungerText.text = "Hunger multiplier: " + (berserkMode ? "???" : (hungerModifier + "x"));
+                        hungerText.color = (berserkMode ? Color.yellow : Color.white);
+                        UpdateOverlayText();
+                        money -= medicinePrices[4];
+                        UpdateMedicineText();
+                    }
                 }
 
-                if (clickedButtonName == "caffeine" && !tookCaffeine)
+                if (clickedButtonName == "caffeine")
                 {
-                    tookCaffeine = true;
-                    if (currentTime == 23 && !isStreaming) skipTime.SetCounterTo(0);
-                    money -= medicinePrices[5];
-                    UpdateMedicineText();
+                    if (cheatMode)
+                    {
+                        berserkMode = !berserkMode;
+                        if (berserkMode)
+                        {
+                            hungerTimer = Mathf.Max(hungerTimer, 10);
+                            munchiesConsumed = (currentTime < 16 && achievements[0] ? 7 : 8) - weedStock;
+                            hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
+                        }
+                        hungerText.text = "Hunger multiplier: " + (berserkMode ? "???" : (hungerModifier + "x"));
+                        hungerText.color = (berserkMode ? Color.yellow : Color.white);
+                        UpdateOverlayText();
+                        UpdateMedicineText();
+                    }
+                    else if (!tookCaffeine)
+                    {
+                        tookCaffeine = true;
+                        if (currentTime == 23 && !isStreaming) skipTime.SetCounterTo(0);
+                        money -= medicinePrices[5];
+                        UpdateMedicineText();
+                    }
                 }
 
                 if ((babiesKicking || preyInside > 0) && kickTimer <= 0f && !isPlayingJiggleAnim)
@@ -4014,6 +4173,9 @@ public class MainLoop : MonoBehaviour
                 if (hiccupDelay > 0f) hiccupDelay -= Time.deltaTime;
                 yield return null;
             }
+            if (weedStock > 5) weedStock = 5;
+            cheatMode = false;
+            UpdateMedicineText();
             if (mouthSprite.enabled)
             {
                 yield return new WaitForSeconds(holdFaceDuration);
@@ -4047,6 +4209,7 @@ public class MainLoop : MonoBehaviour
                 if (streamEarnings == 0 && !interactedWithChat) canceledStream = true;
                 foodButton.SetActive(true);
                 if (!achievements[9] && cumulativeEarnings >= 10000) UpdateAchievements(9);
+                if (money > 88888888) money = 88888888;
                 moneyText.text = "$" + money;
                 StartCoroutine(musicPlayer.ChangeTrackTo(1, 1.5f));
                 if (!canceledStream) daysUntilNextStream = achievements[9] ? 1 : 2;
@@ -4249,7 +4412,7 @@ public class MainLoop : MonoBehaviour
             }
 
             preyVolume = GetPreyVolume();
-            if (stomachContents > 0f && stomachContents <= preyVolume) DamageAllPrey();
+            //if (stomachContents > 0f && stomachContents <= preyVolume) DamageAllPrey();
             DamageAllPrey();
 
             if (flowEnabled)
@@ -4716,8 +4879,9 @@ public class MainLoop : MonoBehaviour
         trueImageIndex = volumeInt;
         if (trueImageIndex > startingTrueIndex && imageIndex >= 8 && !stretchPlayer.GetComponent<AudioSource>().isPlaying)
         {
+            
             stretchPlayer.volumeMultiplier = imageIndex / 50f;
-            StartCoroutine(stretchPlayer.PlayRandomWaitFor(gulpPlayer.GetComponent<AudioSource>()));
+            stretchPlayer.PlayRandomSelf();
         }
 
         Vector3 leftOffset = Vector3.zero;
