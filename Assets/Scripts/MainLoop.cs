@@ -2514,6 +2514,7 @@ public class MainLoop : MonoBehaviour
                     else
                     {
                         pillButton.ForceState(false);
+                        cheatMode = false;
                         burgerMinigame.transform.parent.gameObject.SetActive(true);
                         pillButton.GetComponent<Collider2D>().enabled = false;
                         recordButton.GetComponent<Collider2D>().enabled = false;
@@ -2980,6 +2981,7 @@ public class MainLoop : MonoBehaviour
                 {
                     viewingFullscreenSideview = true;
                     pillButton.ForceState(false);
+                    cheatMode = false;
                     sideviewToggle.GetComponent<Collider2D>().enabled = false;
                     pillButton.GetComponent<Collider2D>().enabled = false;
                     recordButton.GetComponent<Collider2D>().enabled = false;
@@ -3187,6 +3189,7 @@ public class MainLoop : MonoBehaviour
                 if (clickedButtonName == "sex_button")
                 {
                     pillButton.ForceState(false);
+                    cheatMode = false;
                     mouthSprite.enabled = false;
                     //GameObject.Find("toggle_sideview").GetComponent<ToggleButton>().ForceState(false);
                     /*float mouseHeldDuration = 0f;
@@ -3901,8 +3904,24 @@ public class MainLoop : MonoBehaviour
                     if (cheatMode)
                     {
                         wombContents += 0.15f + (0.05f * fetusCount);
+                        CapCoomContents();
                         pregnancyDays++;
                         actualDays++;
+                        if (pregnancyDays >= 10) chubDays += (int)(100 * chubVolume);
+                        if (pregnancyDays == 20)
+                        {
+                            if (chubDays >= Random.Range(0, 10000)) overdueDays = 3;
+                            chubDays = 0;
+                        }
+                        if (pregnancyDays == 30 && overdueDays > 0)
+                        {
+                            if (chubDays + 5000 >= Random.Range(0, 10000)) overdueDays++;
+                            chubDays = 0;
+                        }
+                        if (pregnancyDays == 40 && overdueDays > 0)
+                        {
+                            if (chubDays + 4000 >= Random.Range(0, 10000)) overdueDays++;
+                        }
                         timeText.text = (ampmMode ? (ConvertToAMPM(currentTime)) : ((currentTime < 10 ? "0" : "") + currentTime + ":00")) + " | Day " + (fetusCount > 0 ? actualDays : "--");
                         UpdateOverlayText();
                         PrintStats();
@@ -3911,6 +3930,7 @@ public class MainLoop : MonoBehaviour
                     else
                     {
                         pillButton.ForceState(false);
+                        cheatMode = false;
                         money -= medicinePrices[7];
                         PrintStats();
                         UpdateMedicineText();
@@ -3926,7 +3946,7 @@ public class MainLoop : MonoBehaviour
                         weedButton.SetActive(weedStock > 0);
                         weedStockCounter.SetCounterTo(weedStock);
                         weedStockCounter.SetAltColor(weedStock >= 5);
-
+                        enzymeStock = (achievements[12] ? 40 : 20);
                         foodStock = 60;//Mathf.Max(foodStock, 60 - (int)((intestineContents + stomachContents - 4 * (preyInside) + 0.001f) / 0.4f));
                         sodaStock = 20;
                         foodButton.GetComponent<Collider2D>().enabled = false;
@@ -4174,7 +4194,6 @@ public class MainLoop : MonoBehaviour
                 yield return null;
             }
             if (weedStock > 5) weedStock = 5;
-            cheatMode = false;
             UpdateMedicineText();
             if (mouthSprite.enabled)
             {
@@ -4218,6 +4237,7 @@ public class MainLoop : MonoBehaviour
             isStreaming = false;            
             recordButton.GetComponent<Collider2D>().enabled = false;
             pillButton.ForceState(false);
+            cheatMode = false;
             achievementButton.GetComponent<Collider2D>().enabled = false;
             pillButton.GetComponent<Collider2D>().enabled = false;
 
