@@ -4195,7 +4195,6 @@ public class MainLoop : MonoBehaviour
                 yield return null;
             }
             if (weedStock > 5) weedStock = 5;
-            cheatMode = false;
             UpdateMedicineText();
             if (mouthSprite.enabled)
             {
@@ -4239,6 +4238,7 @@ public class MainLoop : MonoBehaviour
             isStreaming = false;            
             recordButton.GetComponent<Collider2D>().enabled = false;
             pillButton.ForceState(false);
+            cheatMode = false;
             achievementButton.GetComponent<Collider2D>().enabled = false;
             pillButton.GetComponent<Collider2D>().enabled = false;
 
