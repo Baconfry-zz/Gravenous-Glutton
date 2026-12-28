@@ -3221,7 +3221,7 @@ public class MainLoop : MonoBehaviour
                     eligibleInteractions[4] = imageIndex > 3;
                     eligibleInteractions[5] = pregnancyDays >= 20 && imageIndex >= 6;
                     eligibleInteractions[6] = stomachContents + gasContents >= stomachCapacity * trainingModifier * hungerModifier;
-                    eligibleInteractions[7] = GetPreyCount() == 3 && stomachContents + gasContents <= adjustedStomachCapacity && !berserkMode;                   
+                    eligibleInteractions[7] = GetPreyCount() == 3 && stomachContents + gasContents <= adjustedStomachCapacity && !berserkMode && !alreadySeenInteractions[7];                   
 
                     int interactionIndex = Random.Range(0, eligibleInteractions.Length);
                     while (!eligibleInteractions[interactionIndex]) interactionIndex = Random.Range(0, eligibleInteractions.Length);
@@ -3407,7 +3407,7 @@ public class MainLoop : MonoBehaviour
                             break;
                         case 4://guess how many babies
                             subMessage = "\"Oh, you're pregnant? Congratulations!!!\"";
-                            string shortVersion = (preyInside > 0 ? ((stomachContents - 4 * preyInside > 0f ? "your " : "the ") + preyInside + " prey") : "") + (stomachContents - 4 * preyInside > 0f ? ((preyInside > 0 ? " and " : "") + (stomachContents - 4 * preyInside >= 4f ? ("the " + (stomachContents - 4 * preyInside >= 8f ? "massive amount of" : "huge amount of")) : "all the") + " food resting inside.") : " resting inside.");
+                            string shortVersion = (preyInside > 0 ? ((stomachContents + intestineContents - 4 * preyInside > 0f ? "your " : "the ") + preyInside + " prey") : "") + (stomachContents + intestineContents - 4 * preyInside > 0f ? ((preyInside > 0 ? " and " : "") + (stomachContents + intestineContents - 4 * preyInside >= 4f ? ("the " + (stomachContents + intestineContents - 4 * preyInside >= 8f ? "massive amount of" : "huge amount of")) : "all the") + " food resting inside.") : " resting inside.");
                             if (stomachContents + intestineContents <= 0f) shortVersion = "something you're not sure of.";
                             if (chubVolume > stomachContents + intestineContents)
                             {
@@ -3942,7 +3942,7 @@ public class MainLoop : MonoBehaviour
                 {
                     if (cheatMode)
                     {
-                        weedStock = (currentTime < 16 && achievements[0] ? 7 : 8) - munchiesConsumed;//Mathf.Min(5, 8 - munchiesConsumed);
+                        weedStock = (currentTime < 16 ? 7 : 8) - munchiesConsumed;//Mathf.Min(5, 8 - munchiesConsumed);
                         weedButton.SetActive(weedStock > 0);
                         weedStockCounter.SetCounterTo(weedStock);
                         weedStockCounter.SetAltColor(weedStock >= 5);
@@ -4150,8 +4150,9 @@ public class MainLoop : MonoBehaviour
                         if (berserkMode)
                         {
                             hungerTimer = Mathf.Max(hungerTimer, 10);
-                            munchiesConsumed = (currentTime < 16 && achievements[0] ? 7 : 8) - weedStock;
+                            munchiesConsumed = (currentTime < 16 ? 7 : 8) - weedStock;
                             hungerModifier = 1f + (Mathf.Min(hungerTimer, 10) * 0.2f) + (0.2f * munchiesConsumed);
+                            UpdatePreyHealthbars();
                         }
                         hungerText.text = "Hunger multiplier: " + (berserkMode ? "???" : (hungerModifier + "x"));
                         hungerText.color = (berserkMode ? Color.yellow : Color.white);
@@ -4194,6 +4195,7 @@ public class MainLoop : MonoBehaviour
                 yield return null;
             }
             if (weedStock > 5) weedStock = 5;
+            cheatMode = false;
             UpdateMedicineText();
             if (mouthSprite.enabled)
             {
@@ -4237,7 +4239,6 @@ public class MainLoop : MonoBehaviour
             isStreaming = false;            
             recordButton.GetComponent<Collider2D>().enabled = false;
             pillButton.ForceState(false);
-            cheatMode = false;
             achievementButton.GetComponent<Collider2D>().enabled = false;
             pillButton.GetComponent<Collider2D>().enabled = false;
 
